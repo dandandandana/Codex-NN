@@ -1546,14 +1546,14 @@ html.codex-nn-theme[data-nn-theme-layout="azure-neon"] :is(.composer-surface-chr
   color: #dcefff !important;
 }
 
-html.codex-nn-theme[data-nn-theme-layout="azure-neon"] .nn-theme-home div:has(> div > :is(.composer-surface-chrome, :where(main[data-app-shell-main-surface]) [data-composer-surface-variant])) > :first-child {
+html.codex-nn-theme[data-nn-theme-layout="azure-neon"] body .nn-theme-home div.nn-theme-home-composer-group > :first-child {
   border: 1px solid rgba(50, 214, 255, .22) !important;
   border-bottom: 0 !important;
   background: linear-gradient(180deg, rgba(7, 24, 42, .98), rgba(3, 13, 29, .96)) !important;
   color: #69f6e5 !important;
 }
 
-html.codex-nn-theme[data-nn-theme-layout="azure-neon"] .nn-theme-home div:has(> div > :is(.composer-surface-chrome, :where(main[data-app-shell-main-surface]) [data-composer-surface-variant])) > :first-child * {
+html.codex-nn-theme[data-nn-theme-layout="azure-neon"] body .nn-theme-home div.nn-theme-home-composer-group > :first-child * {
   color: #69f6e5 !important;
   background-color: transparent !important;
   background-image: none !important;
@@ -1997,22 +1997,22 @@ html.codex-nn-theme[data-nn-theme-layout="portal-dimension"] .nn-theme-orbit::be
   box-shadow: 0 0 17px rgba(158, 255, 55, .72);
 }
 
-html.codex-nn-theme[data-nn-theme-layout="portal-dimension"] .nn-theme-home
-  div:has(> div > :is(.composer-surface-chrome, :where(main[data-app-shell-main-surface]) [data-composer-surface-variant])) > :first-child {
+html.codex-nn-theme[data-nn-theme-layout="portal-dimension"] body .nn-theme-home
+  div.nn-theme-home-composer-group > :first-child {
   border-color: rgba(38, 216, 232, .20) !important;
   background: linear-gradient(180deg, rgba(7, 30, 32, .98), rgba(3, 19, 24, .96)) !important;
   color: #9eff37 !important;
 }
 
-html.codex-nn-theme[data-nn-theme-layout="portal-dimension"] .nn-theme-home
-  div:has(> div > :is(.composer-surface-chrome, :where(main[data-app-shell-main-surface]) [data-composer-surface-variant])) > :first-child * {
+html.codex-nn-theme[data-nn-theme-layout="portal-dimension"] body .nn-theme-home
+  div.nn-theme-home-composer-group > :first-child * {
   color: #9eff37 !important;
   background-color: transparent !important;
   background-image: none !important;
 }
 
 html.codex-nn-theme[data-nn-theme-layout="portal-dimension"] .nn-theme-home
-  div:has(> [data-composer-utility-bar-scroll-area]) {
+  div.nn-theme-home-utility-group {
   border: 1px solid rgba(38, 216, 232, .20) !important;
   border-bottom: 0 !important;
   background: linear-gradient(180deg, rgba(7, 30, 32, .99), rgba(3, 19, 24, .97)) !important;
@@ -2021,7 +2021,7 @@ html.codex-nn-theme[data-nn-theme-layout="portal-dimension"] .nn-theme-home
 }
 
 html.codex-nn-theme[data-nn-theme-layout="portal-dimension"] .nn-theme-home
-  div:has(> [data-composer-utility-bar-scroll-area]) * {
+  div.nn-theme-home-utility-group * {
   color: #dff9e8 !important;
 }
 
@@ -2912,8 +2912,8 @@ html.codex-nn-theme[data-nn-theme-layout="miku-future"][data-nn-art-wide="true"]
   background: linear-gradient(90deg, rgba(249, 254, 255, .96), rgba(244, 250, 255, .90) 64%, rgba(250, 241, 255, .82)) !important;
 }
 
-/* The current new-chat pane paints above the desktop frame. Keep the art on that pane. */
-html.codex-nn-theme[data-nn-theme-layout="miku-future"][data-nn-art-wide="true"][data-nn-theme-page="home"]
+/* Standalone panes need their own art when there is no shared window backdrop. */
+html.codex-nn-theme[data-nn-theme-layout="miku-future"][data-nn-art-wide="true"][data-nn-theme-page="home"]:not([data-nn-window-wallpaper])
   main[data-app-shell-main-surface]:has([data-home-feed-composer]) {
   background:
     linear-gradient(90deg, rgba(250, 255, 255, .42), rgba(249, 254, 255, .19) 50%, rgba(249, 254, 255, .06) 82%),
@@ -2925,12 +2925,35 @@ html.codex-nn-theme[data-nn-theme-layout="miku-future"][data-nn-theme-page="home
   text-shadow: 0 1px 2px white, 0 0 8px rgba(255, 255, 255, .85) !important;
 }
 
-html.codex-nn-theme[data-nn-theme-layout="miku-future"][data-nn-art-wide="true"][data-nn-theme-page="thread"]:is(
+html.codex-nn-theme[data-nn-theme-layout="miku-future"][data-nn-art-wide="true"][data-nn-theme-page="thread"]:not([data-nn-window-wallpaper]):is(
   [data-nn-task-mode="ambient"], [data-nn-task-mode="banner"]
 ) main[data-app-shell-main-surface]:has(.thread-scroll-container) {
   background:
     linear-gradient(95deg, rgba(249, 254, 255, .62), rgba(245, 251, 255, .38) 55%, rgba(250, 244, 255, .16)),
     var(--nn-theme-art) var(--nn-art-position) / cover no-repeat !important;
+}
+
+/* On Windows the title bar, inset and conversation share the wallpaper on body. */
+html[data-nn-window-wallpaper] [data-app-shell-frame="true"] {
+  background: transparent !important;
+}
+
+html[data-nn-window-wallpaper][data-nn-theme-page="thread"] [data-app-shell-frame="true"] {
+  background-image: linear-gradient(95deg, rgba(249, 254, 255, .62), rgba(245, 251, 255, .38) 55%, rgba(250, 244, 255, .16)) !important;
+}
+
+html[data-nn-window-wallpaper] [data-app-shell-surface-backing="true"] {
+  background-color: transparent !important;
+}
+
+html[data-nn-window-wallpaper] [data-app-shell-surface-backing="true"]::after {
+  box-shadow: none !important;
+}
+
+html.codex-nn-theme[data-nn-window-wallpaper][data-nn-theme-layout="miku-future"]
+  [data-app-shell-frame="true"] main[data-app-shell-main-surface="default"]:not(.nn-theme-home-shell) {
+  background: transparent !important;
+  --app-shell-content-fade: none;
 }
 
 html.codex-nn-theme[data-nn-theme-layout="miku-future"][data-nn-art-wide="true"][data-nn-theme-page="thread"]:is(

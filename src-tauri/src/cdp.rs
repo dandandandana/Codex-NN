@@ -13,7 +13,7 @@ use crate::{
     models::{ThemeManifest, VerificationReport},
 };
 
-const THEME_ENGINE_VERSION: &str = "0.5.4";
+const THEME_ENGINE_VERSION: &str = "0.5.6";
 const CSS: &str = include_str!("../resources/theme-engine/nn-theme.css");
 const RENDERER: &str = include_str!("../resources/theme-engine/renderer-inject.js");
 const DREAM_SKIN_ENGINE_VERSION: &str = "1.2.0";
@@ -477,7 +477,7 @@ const PROBE_SCRIPT: &str = r#"(() => {
   const content = shell && visibleMatch(shell, '.composer-surface-chrome, [role="main"]');
   return { codex: !!(shell && sidebar && content) };
 })()"#;
-const REMOVE_SCRIPT: &str = r#"(() => { const state = window.__CODEX_NN_THEME_STATE__ || window.__CODEX_DREAM_SKIN_STATE__; if (state?.cleanup) return state.cleanup(); const root = document.documentElement; root?.classList.remove('codex-nn-theme', 'codex-dream-skin'); for (const name of ['data-nn-theme-shell', 'data-nn-theme-layout', 'data-nn-theme-page', 'data-nn-art-wide', 'data-nn-art-safe-area', 'data-nn-task-mode', 'data-nn-art-aspect', 'data-nn-art-ready', 'data-dream-shell', 'data-dream-art-wide', 'data-dream-art-safe', 'data-dream-task-mode', 'data-dream-art-safe-area', 'data-dream-art-task-mode', 'data-dream-art-aspect', 'data-dream-art-ready']) root?.removeAttribute(name); for (const name of ['--nn-theme-art', '--nn-art-focus-x', '--nn-art-focus-y', '--nn-art-position', '--dream-skin-art', '--dream-art-focus-x', '--dream-art-focus-y', '--dream-art-position']) root?.style.removeProperty(name); document.getElementById('codex-nn-theme-style')?.remove(); document.getElementById('codex-nn-theme-chrome')?.remove(); document.getElementById('codex-dream-skin-style')?.remove(); document.getElementById('codex-dream-skin-chrome')?.remove(); delete window.__CODEX_NN_THEME_STATE__; delete window.__CODEX_DREAM_SKIN_STATE__; return true; })()"#;
+const REMOVE_SCRIPT: &str = r#"(() => { const state = window.__CODEX_NN_THEME_STATE__ || window.__CODEX_DREAM_SKIN_STATE__; if (state?.cleanup) return state.cleanup(); const root = document.documentElement; root?.classList.remove('codex-nn-theme', 'codex-dream-skin'); for (const name of ['data-nn-theme-shell', 'data-nn-theme-layout', 'data-nn-theme-page', 'data-nn-window-wallpaper', 'data-nn-art-wide', 'data-nn-art-safe-area', 'data-nn-task-mode', 'data-nn-art-aspect', 'data-nn-art-ready', 'data-dream-shell', 'data-dream-art-wide', 'data-dream-art-safe', 'data-dream-task-mode', 'data-dream-art-safe-area', 'data-dream-art-task-mode', 'data-dream-art-aspect', 'data-dream-art-ready']) root?.removeAttribute(name); for (const name of ['--nn-theme-art', '--nn-art-focus-x', '--nn-art-focus-y', '--nn-art-position', '--dream-skin-art', '--dream-art-focus-x', '--dream-art-focus-y', '--dream-art-position']) root?.style.removeProperty(name); document.getElementById('codex-nn-theme-style')?.remove(); document.getElementById('codex-nn-theme-chrome')?.remove(); document.getElementById('codex-dream-skin-style')?.remove(); document.getElementById('codex-dream-skin-chrome')?.remove(); delete window.__CODEX_NN_THEME_STATE__; delete window.__CODEX_DREAM_SKIN_STATE__; return true; })()"#;
 const VERIFY_SCRIPT: &str = r#"(() => {
   const visible = node => {
     if (!node || node.checkVisibility?.({ visibilityProperty: true }) === false) return false;

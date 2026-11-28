@@ -96,6 +96,17 @@ function install(layoutPreset = "standard", id = "engine-test"): Record<string, 
   return window.eval(renderScript(layoutPreset, id)) as Record<string, unknown>;
 }
 
+function attachWallpaperCss(nativeCss = ""): HTMLStyleElement {
+  const style = document.createElement("style");
+  style.dataset.testThemeCss = "";
+  // jsdom does not resolve custom properties inside layered background shorthands.
+  style.textContent = nativeCss + engineCss
+    .replaceAll("var(--nn-theme-art)", 'url("fixture-wallpaper.webp")')
+    .replaceAll("var(--nn-art-position)", "50% 0%");
+  document.head.append(style);
+  return style;
+}
+
 async function flushEngineMutations(): Promise<void> {
   await Promise.resolve();
   await new Promise((resolve) => window.setTimeout(resolve, 0));
@@ -148,6 +159,7 @@ afterEach(() => {
   document.querySelectorAll("[data-test-theme-css]").forEach((node) => node.remove());
   document.documentElement.className = "";
   document.documentElement.removeAttribute("style");
+  document.documentElement.removeAttribute("data-codex-os");
 });
 
 describe("主题注入引擎", () => {
@@ -234,13 +246,7 @@ describe("主题注入引擎", () => {
     document.body.append(otherPane);
     install("mikuFuture");
 
-    const style = document.createElement("style");
-    style.dataset.testThemeCss = "";
-    // jsdom does not resolve custom properties inside layered background shorthands.
-    style.textContent = engineCss
-      .replaceAll("var(--nn-theme-art)", 'url("fixture-wallpaper.webp")')
-      .replaceAll("var(--nn-art-position)", "50% 0%");
-    document.head.append(style);
+    attachWallpaperCss();
     const page = document.documentElement.dataset;
     const clear = "rgba(0, 0, 0, 0)";
     for (const mode of ["ambient", "banner"]) {
@@ -263,6 +269,87 @@ describe("主题注入引擎", () => {
       expect(getComputedStyle(reply).backgroundColor).toBe(clear);
       expect(getComputedStyle(tool).backgroundColor).toBe(clear);
     }
+  });
+
+  it("Windows 初音新版聊天和新建页共享窗口壁纸，离开受支持的页面时恢复", () => {
+    const root = document.documentElement;
+    root.dataset.codexOs = "win32";
+    const flag = "data-nn-window-wallpaper";
+    document.body.innerHTML = `
+      <div data-app-shell-frame="true">
+        <header><button>菜单</button></header>
+        <div aria-hidden="true" data-app-shell-surface-backing="true"></div>
+        <main data-app-shell-main-surface="default">
+          <div class="thread-scroll-container"><div data-response-update-turn></div></div>
+        </main>
+      </div>`;
+    const main = document.querySelector("main")!;
+    const frame = main.parentElement!;
+    const backing = frame.querySelector("[data-app-shell-surface-backing]")!;
+    const thread = main.querySelector<HTMLElement>(".thread-scroll-container")!;
+    const button = frame.querySelector("button")!;
+    const style = attachWallpaperCss(`
+      [data-app-shell-surface-backing] { background: white; }
+      [data-app-shell-surface-backing]::after { box-shadow: 0 0 5px black; }
+      main { --app-shell-content-fade: linear-gradient(white, transparent); }
+    `);
+    install("mikuFuture");
+    const state = window.__CODEX_NN_THEME_STATE__!;
+    expect(root.hasAttribute(flag)).toBe(true);
+    const cssRules = Array.from(style.sheet!.cssRules).filter((rule): rule is CSSStyleRule => rule instanceof CSSStyleRule);
+    // jsdom gives the later Miku background shorthand precedence over the more specific body longhand.
+    expect(cssRules.some(rule => rule.selectorText.endsWith(" body") &&
+      rule.style.backgroundImage.includes("fixture-wallpaper.webp") && document.body.matches(rule.selectorText))).toBe(true);
+    expect(["none", ""]).toContain(getComputedStyle(main).backgroundImage);
+    expect(getComputedStyle(main).backgroundColor).toBe("rgba(0, 0, 0, 0)");
+    expect(getComputedStyle(main).getPropertyValue("--app-shell-content-fade").trim()).toBe("none");
+    expect(getComputedStyle(backing).backgroundColor).toBe("rgba(0, 0, 0, 0)");
+    const shadowSuppressed = cssRules.some(rule =>
+      rule.selectorText.includes("[data-app-shell-surface-backing") &&
+      rule.selectorText.includes("::after") && backing.matches(rule.selectorText.replaceAll("::after", "")) &&
+      (rule.style.boxShadow === "none" || rule.style.content === "none")
+    );
+    expect(shadowSuppressed).toBe(true);
+    expect(getComputedStyle(thread.firstElementChild!).backgroundColor).toMatch(/^rgba\(250, 254, 255, 0\.\d+\)$/);
+    expect(getComputedStyle(button).pointerEvents).not.toBe("none");
+
+    thread.hidden = true;
+    state.ensure();
+    expect(root.hasAttribute(flag)).toBe(false);
+    main.insertAdjacentHTML("beforeend", '<div data-home-feed-composer><div data-codex-composer></div></div>');
+    state.ensure();
+    expect(root.hasAttribute(flag)).toBe(true);
+    frame.removeAttribute("data-app-shell-frame");
+    state.ensure();
+    expect(root.hasAttribute(flag)).toBe(false);
+    expect(getComputedStyle(main).backgroundImage).toContain("fixture-wallpaper.webp");
+    frame.dataset.appShellFrame = "true";
+    state.ensure();
+    expect(root.hasAttribute(flag)).toBe(true);
+    expect(state.cleanup()).toBe(true);
+    expect(root.hasAttribute(flag)).toBe(false);
+  });
+
+  it.each([
+    ["win32", "mikuFuture", "default", true, "banner", true],
+    ["darwin", "mikuFuture", "default", true, "ambient", false],
+    ["win32", "azureNeon", "default", true, "ambient", false],
+    ["win32", "mikuFuture", "other", true, "ambient", false],
+    ["win32", "mikuFuture", "default", false, "ambient", false],
+    ["win32", "mikuFuture", "default", true, "off", false],
+  ] as const)("按平台 %s、布局 %s、主区 %s、宽图 %s 和会话模式 %s 选择壁纸层", (os, preset, surface, wide, mode, enabled) => {
+    document.documentElement.dataset.codexOs = os;
+    document.body.innerHTML = `<div data-app-shell-frame="true"><main data-app-shell-main-surface="${surface}"><div class="thread-scroll-container"></div></main></div>`;
+    const config = manifest(preset);
+    config.art.taskMode = mode;
+    config.artMetadata.wide = wide;
+    window.eval(renderScript(preset, "window-wallpaper-test", config));
+    expect(document.documentElement.hasAttribute("data-nn-window-wallpaper")).toBe(enabled);
+  });
+
+  it("旧首页的输入组和工具栏样式不使用全局关系选择器", () => {
+    expect(engineCss).not.toMatch(/div:has\(\s*>\s*div\s*>\s*:is\(\s*\.composer-surface-chrome\b/);
+    expect(engineCss).not.toMatch(/div:has\(\s*>\s*\[data-composer-utility-bar-scroll-area\]\s*\)/);
   });
 
   it("为宽屏聊天页提供整窗背景和分层可读性表面", () => {
@@ -364,6 +451,67 @@ describe("主题注入引擎", () => {
     } else {
       expect(getComputedStyle(suggestions.querySelector("button")!).borderRadius).toBe("18px");
     }
+  });
+
+  it.each([
+    ["azureNeon", "rgb(105, 246, 229)"],
+    ["portalDimension", "rgb(158, 255, 55)"]
+  ])("%s 仅在旧首页标记输入组和对应工具栏并保留它们的样式", (preset, headingColor) => {
+    const main = document.querySelector("main")!;
+    main.setAttribute("data-app-shell-main-surface", "");
+    const route = main.querySelector('[role="main"]')!;
+    route.querySelector(".composer-surface-chrome")!.remove();
+    for (const composer of ['class="composer-surface-chrome"', "data-composer-surface-variant"]) {
+      route.insertAdjacentHTML("beforeend", `
+        <div class="fixture-group">
+          <section><i>当前项目</i></section>
+          <div><div ${composer}><div data-codex-composer></div></div></div>
+        </div>`);
+    }
+    route.insertAdjacentHTML("beforeend", `
+      <div id="utility"><div data-composer-utility-bar-scroll-area><i>工具</i></div></div>
+      <div id="unrelated"><section><div class="composer-surface-chrome"></div></section></div>
+      <section id="other-utility"><div data-composer-utility-bar-scroll-area></div></section>`);
+    const style = document.createElement("style");
+    style.dataset.testThemeCss = "true";
+    style.textContent = themeCss;
+    document.head.appendChild(style);
+    const composerGroup = ".nn-theme-home-composer-group";
+    const utilityGroup = ".nn-theme-home-utility-group";
+    const anyGroup = `${composerGroup}, ${utilityGroup}`;
+    const groups = Array.from(route.querySelectorAll(".fixture-group"));
+    const utility = document.getElementById("utility")!;
+
+    install(preset);
+    expect(Array.from(document.querySelectorAll(composerGroup))).toEqual(groups);
+    for (const group of groups) {
+      const header = group.firstElementChild!;
+      expect(getComputedStyle(header).backgroundImage).toContain("linear-gradient(");
+      expect(getComputedStyle(header).color).toBe(headingColor);
+      expect(getComputedStyle(header.querySelector("i")!).color).toBe(headingColor);
+    }
+    expect(Array.from(document.querySelectorAll(utilityGroup))).toEqual(preset === "portalDimension" ? [utility] : []);
+    if (preset === "portalDimension") {
+      expect(getComputedStyle(utility).backgroundImage).toContain("linear-gradient(");
+      expect(getComputedStyle(utility.querySelector("i")!).color).toBe("rgb(223, 249, 232)");
+    }
+
+    main.removeAttribute("data-app-shell-main-surface");
+    window.__CODEX_NN_THEME_STATE__!.ensure();
+    expect(Array.from(document.querySelectorAll(composerGroup))).toEqual([groups[0]]);
+    main.setAttribute("data-app-shell-main-surface", "");
+    const thread = route.appendChild(document.createElement("div"));
+    thread.className = "thread-scroll-container";
+    window.__CODEX_NN_THEME_STATE__!.ensure();
+    expect(document.querySelector(anyGroup)).toBeNull();
+    thread.remove();
+    window.__CODEX_NN_THEME_STATE__!.ensure();
+    expect(Array.from(document.querySelectorAll(composerGroup))).toEqual(groups);
+    if (preset === "portalDimension") expect(utility.matches(utilityGroup)).toBe(true);
+    expect(window.__CODEX_NN_THEME_STATE__!.cleanup()).toBe(true);
+    expect(document.querySelector(anyGroup)).toBeNull();
+    install("mikuFuture");
+    expect(document.querySelector(anyGroup)).toBeNull();
   });
 
   it("Miku 预设标记侧栏入口并以几何中心定位行动卡图标", () => {
@@ -830,8 +978,13 @@ describe("主题注入引擎", () => {
     const requestFrame = vi
       .spyOn(window, "requestAnimationFrame")
       .mockImplementation(() => 992);
+    const rootClassWrites = new MutationObserver(() => {});
+    rootClassWrites.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
 
     window.__CODEX_NN_THEME_STATE__?.ensure();
+    const writes = rootClassWrites.takeRecords();
+    rootClassWrites.disconnect();
+    expect(writes).toHaveLength(0);
     await Promise.resolve();
 
     expect(requestFrame).not.toHaveBeenCalled();

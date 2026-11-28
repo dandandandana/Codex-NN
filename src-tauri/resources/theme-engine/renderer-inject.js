@@ -603,13 +603,37 @@
     existingStyle.dataset.nnThemeVersion = VERSION;
   }
 
+  // Resolve toolbar ancestry on the legacy home page so chat DOM updates don't trigger
+  // descendant checks on every div in Chromium's style engine.
+  const trackHomeGroups = (className, selector, groupOf) => {
+    let marked = new Set();
+    return (home) => {
+      if (!home && !marked.size) return;
+      const groups = new Set(home ? Array.from(home.querySelectorAll(selector), groupOf) : []);
+      for (const node of marked) {
+        if (!groups.has(node)) node.classList.remove(className);
+      }
+      for (const node of groups) node.classList.toggle(className, true);
+      marked = groups;
+    };
+  };
+  const markComposerGroups = trackHomeGroups(
+    "nn-theme-home-composer-group",
+    ":scope div > div > :is(.composer-surface-chrome, :where(main[data-app-shell-main-surface]) [data-composer-surface-variant])",
+    (surface) => surface.parentElement.parentElement
+  );
+  const markUtilityGroups = trackHomeGroups(
+    "nn-theme-home-utility-group",
+    ":scope div > [data-composer-utility-bar-scroll-area]",
+    (area) => area.parentElement
+  );
   let markedSidebar = null;
   const ensure = () => {
     if (window[DISABLED_KEY]) return;
     const root = document.documentElement;
     if (!root) return;
     const shell = resolvedShell();
-    root.classList.add("codex-nn-theme");
+    root.classList.toggle("codex-nn-theme", true);
     setAttribute(root, SHELL_ATTR, shell);
     setAttribute(root, LAYOUT_ATTR, LAYOUT);
     setProperty(root, "--nn-theme-art", `url("${artUrl}")`);
@@ -643,6 +667,12 @@
     // The new-chat wrapper uses display: contents; its editor owns the visible box.
     const nativeHome = shellMain && firstDisplayed(shellMain, "[data-home-feed-composer] [data-codex-composer]");
     const isHome = Boolean((gameSource || nativeHome) && !thread);
+    const threadArt = thread && ["ambient", "banner"].includes(root.dataset.nnTaskMode);
+    root.toggleAttribute("data-nn-window-wallpaper", Boolean(
+      LAYOUT === "miku-future" && root.dataset.codexOs === "win32" && root.dataset.nnArtWide === "true" &&
+      ((isHome && nativeHome) || threadArt) &&
+      shellMain.matches('[data-app-shell-frame="true"] main[data-app-shell-main-surface="default"]')
+    ));
     const legacyHome = isHome && !nativeHome;
     const suggestions = legacyHome
       ? shellMain.querySelector(".group\\/home-suggestions")
@@ -656,6 +686,8 @@
       ? homeIndicator?.closest('[role="main"]') || gameSource?.closest('[role="main"]') ||
         sharedAncestor(gameSource, composer, shellMain)
       : null;
+    markComposerGroups(LAYOUT === "azure-neon" || LAYOUT === "portal-dimension" ? home : null);
+    markUtilityGroups(LAYOUT === "portal-dimension" ? home : null);
     for (const candidate of document.querySelectorAll(".nn-theme-home")) {
       if (LAYOUT === "dream-skin" || candidate !== home) {
         candidate.classList.remove("nn-theme-home");
@@ -740,10 +772,13 @@
     const state = window[STATE_KEY];
     if (state?.installToken !== installToken) return false;
     window[DISABLED_KEY] = true;
+    markComposerGroups(null);
+    markUtilityGroups(null);
     document.documentElement?.classList.remove("codex-nn-theme");
     document.documentElement?.removeAttribute(SHELL_ATTR);
     document.documentElement?.removeAttribute(LAYOUT_ATTR);
     document.documentElement?.removeAttribute(PAGE_ATTR);
+    document.documentElement?.removeAttribute("data-nn-window-wallpaper");
     for (const name of ART_ATTRS) document.documentElement?.removeAttribute(name);
     document.documentElement?.style.removeProperty("--nn-theme-art");
     for (const name of THEME_VARIABLES) document.documentElement?.style.removeProperty(name);
@@ -808,7 +843,10 @@
     childList: true,
     subtree: true,
     attributes: true,
-    attributeFilter: ["class", "data-theme", "data-appearance", "data-color-mode", "style", "hidden", "data-home-feed-composer"],
+    attributeFilter: [
+      "class", "data-theme", "data-appearance", "data-color-mode", "style", "hidden", "data-home-feed-composer",
+      "data-app-shell-main-surface", "data-composer-surface-variant", "data-composer-utility-bar-scroll-area",
+    ],
   });
   const timer = setInterval(ensure, 4000);
   const resizeHandler = scheduleEnsure;
