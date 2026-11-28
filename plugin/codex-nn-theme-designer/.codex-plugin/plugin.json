@@ -1,7 +1,7 @@
 {
   "name": "codex-nn-theme-designer",
   "version": "0.1.0",
-  "description": "Design validated Codex NN schema v1 theme packages from concepts or text descriptions.",
+  "description": "Create validated Codex NN schema v1 theme packages from wallpaper artwork, concepts, or text descriptions.",
   "author": {
     "name": "slovx2",
     "url": "https://github.com/slovx2"
@@ -14,8 +14,8 @@
   "mcpServers": "./.mcp.json",
   "interface": {
     "displayName": "Codex NN 主题设计",
-    "shortDescription": "从概念稿制作可安装的 schema v1 主题包",
-    "longDescription": "先确认 Codex 界面概念稿，再生成主题包，并通过本地 MCP 安装、切换和诊断效果。",
+    "shortDescription": "用原画或概念稿制作可安装的 schema v1 主题包",
+    "longDescription": "用指定原画制作壁纸，或从已确认的概念稿设计主题。通过本地 MCP 打包、安装和切换，并在 Codex 桌面查看效果。",
     "developerName": "Codex NN / slovx2",
     "category": "Creativity",
     "capabilities": ["Interactive", "Write"],

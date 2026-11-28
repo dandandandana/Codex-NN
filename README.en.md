@@ -130,9 +130,9 @@ To migrate a Dream Skin macOS theme, select **Import Dream Skin** and choose eit
 You do not need to learn the theme format or edit configuration files:
 
 1. Open **Design Theme** in Codex NN and select **Install Theme Designer Plugin**.
-2. Start a new task in Codex. Describe the visual style in a sentence or attach a concept image.
-3. Codex first creates a complete interface concept for your approval. After approval, it produces the background, palette, copy, and a validated schema v1 ZIP.
-4. Codex installs and switches the theme through the local MCP. Review it in the real Codex interface, request adjustments in the same conversation, and collect the final ZIP when it is ready.
+2. Start a new task in Codex. Attach the artwork you want as wallpaper, or describe a new theme.
+3. Codex can package the supplied artwork directly, preserving the artist’s signature. For a new design, it shows an interface concept for approval before creating the background and palette.
+4. When asked to apply the theme, Codex installs and switches it through the local MCP, then checks the wallpaper, header, and text on the actual new-chat and conversation pages.
 
 The theme designer plugin can be removed at any time from the **Design Theme** page.
 

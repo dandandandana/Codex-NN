@@ -1,21 +1,19 @@
 ---
 name: design-codex-nn-theme
-description: Design Codex NN schema v1 themes from a user-provided concept image or a text description. Use when Codex needs to create, revise, validate, or package a Codex NN theme ZIP containing theme.json and one local PNG, JPEG, or WebP background.
+description: Create or revise Codex NN schema v1 themes from wallpaper artwork, a concept image, or a text description. Use to package a theme.json and one local PNG, JPEG, or WebP background or check the installed theme in Codex Desktop.
 ---
 
 # Design a Codex NN Theme
 
-Confirm the concept first, then create the final assets. The deliverable is always a two-file Codex NN `schemaVersion: 1` ZIP.
+The Codex NN `schemaVersion: 1` ZIP contains `theme.json` and one background image.
 
 ## Workflow
 
-1. Read the [theme package specification](references/theme-package-v1.md) and inspect the [Codex interface reference](assets/codex-ui-concept-reference.png).
-2. Collect the user's theme description or concept image. When no artwork is available, use image generation to create a complete Codex interface concept; if image generation is unavailable, ask the user for source material.
-3. Preserve the real Codex feature structure and hierarchy. Do not invent features. Use the reference only for composition and detail density; replace every adventure icon, label, project name, task name, and conversation title with content appropriate to the user's theme.
-4. Present the concept and a short design summary. **Stop until the user explicitly approves it; do not generate the final background or ZIP before approval.**
-5. After approval, generate one clean 16:9 background image. Choose an existing `layoutPreset` and set `appearance`, focus, safe area, chat-page mode, colors, and copy. Do not bake buttons, inputs, complete UI, text, logos, or watermarks into the background.
-6. Call the Codex NN MCP tool `codex_nn_package_theme` with absolute paths to the two-file source directory and output ZIP. Fix schema, field, or image errors reported by the app until packaging succeeds.
-7. Use the MCP to install or update the ZIP and switch to it for preview. After the user confirms the result, provide a clickable path to the ZIP.
+1. Read the [theme package specification](references/theme-package-v1.md) and follow the workflow that matches how the user wants to use their image.
+   - If the user designates existing artwork as the wallpaper, use that artwork and preserve the composition and artist credit. Keep the original file when it meets the package and display requirements. Convert, compress, or resize proportionally as needed. If the user requests full-window wallpaper and the source ratio falls below the threshold for the wide-image layout, pad the image to fit while retaining the entire artwork and credit. Set positioning using the theme's focus and safe area, then proceed to packaging.
+   - For a new theme design, inspect the [Codex interface reference](assets/codex-ui-concept-reference.png). Use the supplied concept or generate one from the description. Follow the actual interface structure and hierarchy. Use the reference for composition and detail density, with icons and copy tailored to the theme. Present the concept and a short summary, then wait for explicit approval before producing the final background or ZIP. Prefer a 16:9 background and keep generated UI controls, text, logos, and watermarks out of the image.
+2. Choose an existing `layoutPreset` and set `appearance`, focus, safe area, chat-page mode, colors, and copy. Call `codex_nn_package_theme` with absolute paths to the two-file directory (`source_path`) and ZIP (`output_path`). Fix packaging errors reported by the app before retrying.
+3. For a package-only request, deliver a clickable ZIP. When authorized to install, use the MCP to install or update the package, activate it, and reapply if needed. Follow [Desktop verification](references/theme-package-v1.md#desktop-verification) to check text, controls, and wallpaper during transitions. Prefer an existing long chat for navigation and sidebar checks. If the background flashes or navigation stalls, use the troubleshooting steps there. Report the observed result and any untested surfaces.
 
 If the MCP cannot connect, confirm that Codex NN is running. If diagnostics report a disconnected CDP endpoint, an expired port, or an invalid session, ask the user to launch or restart Codex from Codex NN and retry.
 
