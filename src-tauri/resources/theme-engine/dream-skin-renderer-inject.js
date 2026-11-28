@@ -3,13 +3,25 @@
   const DISABLED_KEY = "__CODEX_DREAM_SKIN_DISABLED__";
   const STYLE_ID = "codex-dream-skin-style";
   const CHROME_ID = "codex-dream-skin-chrome";
-  const findShellMain = () => document.querySelector("main[data-app-shell-main-surface]") ||
-    document.querySelector("main.main-surface");
+  const isDisplayed = (element) => {
+    if (typeof element.checkVisibility === "function") {
+      return element.checkVisibility({ visibilityProperty: true });
+    }
+    for (let node = element; node; node = node.parentElement) {
+      if (node.hidden || getComputedStyle(node).display === "none") return false;
+    }
+    return getComputedStyle(element).visibility === "visible";
+  };
+  const firstDisplayed = (scope, selector) => Array.from(scope.querySelectorAll(selector)).find(isDisplayed);
+  const personalHomeEditor = '[data-home-feed-composer] form[data-chatgpt-composer]';
+  const findShellMain = () => firstDisplayed(document, 'main[data-app-shell-main-surface="default"]') ||
+    firstDisplayed(document, "main[data-app-shell-main-surface]") ||
+    firstDisplayed(document, "main.main-surface");
   const SHELL_ATTR = "data-dream-shell";
   const ART_ATTRS = [
     "data-dream-art-wide", "data-dream-art-safe", "data-dream-task-mode",
     "data-dream-art-safe-area", "data-dream-art-task-mode", "data-dream-art-aspect",
-    "data-dream-art-ready",
+    "data-dream-art-ready", "data-dream-window-wallpaper", "data-dream-page", "data-dream-shared-window",
   ];
   const VERSION = __DREAM_SKIN_VERSION_JSON__;
   const STYLE_REVISION = __DREAM_SKIN_STYLE_REVISION_JSON__;
@@ -76,6 +88,10 @@
   }
   if (previous?.analysisTimer) clearTimeout(previous.analysisTimer);
   if (previous?.resizeHandler) window.removeEventListener("resize", previous.resizeHandler);
+  if (previous?.resumeHandler) {
+    document.removeEventListener("visibilitychange", previous.resumeHandler);
+    window.removeEventListener("pageshow", previous.resumeHandler);
+  }
   if (previous?.mediaHandler && previous?.mediaQuery) {
     try { previous.mediaQuery.removeEventListener("change", previous.mediaHandler); } catch {}
   }
@@ -528,7 +544,16 @@
 
   let chromeParts = null;
   let observedShellMain = null;
+  let homeScrimFrame = null;
   let resizeObserver = null;
+  let markedHome = document.querySelector('[role="main"].dream-skin-home');
+  let markedUtilityBars = new Set(document.querySelectorAll(".dream-skin-home-utility"));
+  let markedProjectRows = new Set(document.querySelectorAll(".dream-skin-project-row"));
+  const syncHomeParts = (oldParts, parts, className) => {
+    for (const part of oldParts) if (!parts.has(part)) part.classList.remove(className);
+    for (const part of parts) part.classList.toggle(className, true);
+    return parts;
+  };
 
   const ensureStyle = (root) => {
     let style = document.getElementById(STYLE_ID);
@@ -554,7 +579,7 @@
     setStyleProperty(root, "--dream-skin-art", `url("${artUrl}")`);
     applyTheme(root, shell);
     applyArtMetadata(root);
-    root.classList.add("codex-dream-skin");
+    root.classList.toggle("codex-dream-skin", true);
     return shell;
   };
 
@@ -564,32 +589,71 @@
     if (!root) return;
     shell ||= root.getAttribute(SHELL_ATTR) || resolvedShell();
     const shellMain = findShellMain();
+    const thread = shellMain && firstDisplayed(shellMain, ".thread-scroll-container");
+    // The new-chat wrapper uses display: contents; the mounted editor has a box.
+    const nativeHome = shellMain && !thread && firstDisplayed(shellMain, "[data-home-feed-composer] [data-codex-composer]");
+    const frame = shellMain?.closest('[data-app-shell-frame="true"]');
+    const defaultWindow = frame && shellMain.matches('main[data-app-shell-main-surface="default"]');
+    const taskArt = ["ambient", "banner"].includes(root.dataset.dreamTaskMode);
+    let windowPage = null;
+    if (root.dataset.codexOs === "win32" && root.dataset.dreamArtWide === "true") {
+      if (defaultWindow && (nativeHome || (thread && taskArt))) {
+        windowPage = nativeHome ? "home" : "thread";
+      } else if (taskArt && !nativeHome && !thread && (defaultWindow || !shellMain) &&
+          document.querySelector('[data-app-shell-frame="true"]') &&
+          !(shellMain && firstDisplayed(shellMain, `${personalHomeEditor}, ${personalHomeEditor} [contenteditable="true"]`))) {
+        // A mounted workspace can briefly have no route or even no main while
+        // React swaps panes. Keep its last valid wallpaper until a route mounts.
+        windowPage = root.getAttribute("data-dream-window-wallpaper");
+      }
+    }
+    if (windowPage) {
+      setAttribute(root, "data-dream-window-wallpaper", windowPage);
+    } else {
+      root.removeAttribute("data-dream-window-wallpaper");
+    }
+    // Keep the page name for diagnostics. Select the shared styles with a stable
+    // flag so a route switch only repaints the frame's gradient.
+    root.toggleAttribute("data-dream-shared-window", Boolean(windowPage));
+    let nextHomeFrame = null;
+    if (windowPage === "home") {
+      nextHomeFrame = frame || (homeScrimFrame?.isConnected ? homeScrimFrame : firstDisplayed(document, '[data-app-shell-frame="true"]'));
+    }
+    if (homeScrimFrame !== nextHomeFrame) {
+      homeScrimFrame?.removeAttribute("data-dream-home-scrim");
+      if (nextHomeFrame) nextHomeFrame.setAttribute("data-dream-home-scrim", "");
+      homeScrimFrame = nextHomeFrame;
+    }
     const homeIndicator = shellMain?.querySelector('[data-testid="home-icon"]');
-    const home = homeIndicator?.closest('[role="main"]') ||
+    const home = (thread || nativeHome) ? null : homeIndicator?.closest('[role="main"]') ||
       [...(shellMain?.querySelectorAll('[role="main"]') ?? [])].find((candidate) =>
         candidate.querySelector('[data-feature="game-source"]') &&
         candidate.querySelector('.group\\/home-suggestions')) || null;
-    for (const candidate of document.querySelectorAll('[role="main"].dream-skin-home')) {
-      if (candidate !== home) candidate.classList.remove("dream-skin-home");
-    }
-    if (home) home.classList.add("dream-skin-home");
+    if (shellMain || windowPage) setAttribute(root, "data-dream-page", windowPage || (nativeHome || home ? "home" : "thread"));
+    else root.removeAttribute("data-dream-page");
+    if (markedHome !== home) markedHome?.classList.remove("dream-skin-home");
+    home?.classList.toggle("dream-skin-home", true);
+    markedHome = home;
     const homeUtilityBars = new Set(home
       ? home.querySelectorAll('[class*="_homeUtilityBar_"]')
       : []);
-    for (const candidate of document.querySelectorAll(".dream-skin-home-utility")) {
-      if (!homeUtilityBars.has(candidate)) candidate.classList.remove("dream-skin-home-utility");
+    markedUtilityBars = syncHomeParts(markedUtilityBars, homeUtilityBars, "dream-skin-home-utility");
+    const projectRows = new Set();
+    for (const mask of home?.querySelectorAll(".horizontal-scroll-fade-mask") || []) {
+      if (mask.parentElement?.tagName === "DIV" && mask.querySelector(".group\\/project-selector")) projectRows.add(mask.parentElement);
     }
-    for (const candidate of homeUtilityBars) candidate.classList.add("dream-skin-home-utility");
+    markedProjectRows = syncHomeParts(markedProjectRows, projectRows, "dream-skin-project-row");
 
-    if (!shellMain || !document.body) return;
     if (observedShellMain !== shellMain) {
-      observedShellMain?.classList.remove("dream-skin-home-shell");
+      observedShellMain?.classList.remove("dream-skin-home-shell", "dream-skin-window-surface");
       resizeObserver?.disconnect();
-      resizeObserver?.observe(shellMain);
+      if (shellMain) resizeObserver?.observe(shellMain);
       observedShellMain = shellMain;
       layout = true;
     }
-    shellMain.classList.toggle("dream-skin-home-shell", Boolean(home));
+    if (!shellMain || !document.body) return;
+    shellMain.classList.toggle("dream-skin-window-surface", Boolean(defaultWindow && windowPage));
+    shellMain.classList.toggle("dream-skin-home-shell", Boolean(nativeHome || home));
     let chrome = document.getElementById(CHROME_ID);
     let created = false;
     if (!chrome || chrome.parentElement !== document.body) {
@@ -623,7 +687,7 @@
     setTextContent(chromeParts.subtitle, THEME.brandSubtitle || "CODEX DREAM SKIN");
     setTextContent(chromeParts.status, THEME.statusText || "DREAM SKIN ONLINE");
     setTextContent(chromeParts.quote, THEME.quote || "MAKE SOMETHING WONDERFUL");
-    if (layout || created) {
+    if (!windowPage && (layout || created)) {
       metrics.layoutReads += 1;
       const shellBox = shellMain.getBoundingClientRect();
       setStyleProperty(chrome, "left", `${Math.round(shellBox.left)}px`);
@@ -631,7 +695,7 @@
       setStyleProperty(chrome, "width", `${Math.round(shellBox.width)}px`);
       setStyleProperty(chrome, "height", `${Math.round(shellBox.height)}px`);
     }
-    chrome.classList.toggle("dream-skin-home-shell", Boolean(home));
+    chrome.classList.toggle("dream-skin-home-shell", Boolean(nativeHome || home));
     if (chrome.dataset.dreamShell !== shell) {
       chrome.dataset.dreamShell = shell;
       metrics.attributeWrites += 1;
@@ -654,11 +718,14 @@
     document.documentElement?.classList.remove("codex-dream-skin");
     document.documentElement?.removeAttribute(SHELL_ATTR);
     for (const name of ART_ATTRS) document.documentElement?.removeAttribute(name);
+    homeScrimFrame?.removeAttribute("data-dream-home-scrim");
     document.documentElement?.style.removeProperty("--dream-skin-art");
     for (const name of THEME_VARIABLES) document.documentElement?.style.removeProperty(name);
     document.querySelectorAll(".dream-skin-home").forEach((node) => node.classList.remove("dream-skin-home"));
     document.querySelectorAll(".dream-skin-home-shell").forEach((node) => node.classList.remove("dream-skin-home-shell"));
+    document.querySelectorAll(".dream-skin-window-surface").forEach((node) => node.classList.remove("dream-skin-window-surface"));
     document.querySelectorAll(".dream-skin-home-utility").forEach((node) => node.classList.remove("dream-skin-home-utility"));
+    for (const row of markedProjectRows) row.classList.remove("dream-skin-project-row");
     document.getElementById(STYLE_ID)?.remove();
     document.getElementById(CHROME_ID)?.remove();
     state?.observer?.disconnect();
@@ -671,6 +738,10 @@
     }
     if (analysisTimer) clearTimeout(analysisTimer);
     if (state?.resizeHandler) window.removeEventListener("resize", state.resizeHandler);
+    if (state?.resumeHandler) {
+      document.removeEventListener("visibilitychange", state.resumeHandler);
+      window.removeEventListener("pageshow", state.resumeHandler);
+    }
     if (state?.mediaHandler && state?.mediaQuery) {
       try { state.mediaQuery.removeEventListener("change", state.mediaHandler); } catch {}
     }
@@ -691,7 +762,7 @@
     scheduler.root = false;
     scheduler.route = false;
     scheduler.layout = false;
-    ensure(pending);
+    if (!document.hidden) ensure(pending);
   };
   const scheduleEnsure = ({ root = false, route = true, layout = false } = {}) => {
     scheduler.root ||= root;
@@ -705,14 +776,42 @@
       scheduler.timeout = setTimeout(flushScheduledEnsure, 64);
     }
   };
-  const observer = new MutationObserver(() => scheduleEnsure({ route: true }));
+  const routeNodes = [
+    "main[data-app-shell-main-surface]", "main.main-surface", "[data-app-shell-frame]", ".thread-scroll-container",
+    "[data-home-feed-composer]", "[data-codex-composer]", "[data-chatgpt-composer]",
+    '[data-testid="home-icon"]', '[data-feature="game-source"]', ".group\\/home-suggestions",
+    '[class*="_homeUtilityBar_"]', ".horizontal-scroll-fade-mask", ".group\\/project-selector",
+  ].join(", ");
+  const routeChanged = (record) => {
+    const target = record.target;
+    if (record.type === "attributes") {
+      return target.matches('main, [data-app-shell-active-page], [data-app-shell-frame], .thread-scroll-container, [data-home-feed-composer]') ||
+        (observedShellMain && target.contains(observedShellMain));
+    }
+    // React streams messages and refreshes sidebar rows inside stable route
+    // containers. Only mounting/removing a container changes this renderer.
+    if (target.closest('aside.app-shell-left-panel, .thread-scroll-container, [data-codex-composer], #codex-dream-skin-chrome')) return false;
+    return [record.addedNodes, record.removedNodes].some(nodes => Array.from(nodes).some(node =>
+      node.nodeType === 1 && (node.matches(routeNodes) || node.querySelector(routeNodes))
+    ));
+  };
+  const observer = new MutationObserver(records => {
+    if (records.some(routeChanged)) scheduleEnsure({ route: true });
+  });
   rootObserver = new MutationObserver(() => {
     if (samplingNativeShell) return;
     scheduleEnsure({ root: true, route: true });
   });
-  const resizeHandler = () => scheduleEnsure({ route: true, layout: true });
+  const resizeHandler = () => {
+    if (document.documentElement.hasAttribute("data-dream-window-wallpaper") &&
+        observedShellMain?.isConnected && isDisplayed(observedShellMain)) return;
+    scheduleEnsure({ route: true, layout: true });
+  };
+  const resumeHandler = () => {
+    if (!document.hidden) scheduleEnsure({ root: true, route: true, layout: true });
+  };
   if (typeof ResizeObserver === "function") {
-    resizeObserver = new ResizeObserver(() => scheduleEnsure({ route: true, layout: true }));
+    resizeObserver = new ResizeObserver(resizeHandler);
   }
 
   let mediaQuery = null;
@@ -731,6 +830,7 @@
     timer: null,
     scheduler,
     resizeHandler,
+    resumeHandler,
     mediaQuery,
     mediaHandler,
     artUrl,
@@ -751,6 +851,8 @@
   observer.observe(document.documentElement, {
     childList: true,
     subtree: true,
+    attributes: true,
+    attributeFilter: ["hidden", "aria-hidden", "data-app-shell-main-surface", "data-app-shell-active-page", "data-app-shell-frame"],
   });
   rootObserver.observe(document.documentElement, {
     attributes: true,
@@ -762,9 +864,18 @@
       attributeFilter: ["class", "data-theme", "data-appearance", "data-color-mode", "style"],
     });
   }
-  const timer = setInterval(() => ensure(), 4000);
+  const timer = setInterval(() => {
+    if (document.hidden) return;
+    const root = document.documentElement;
+    if (root?.hasAttribute("data-dream-window-wallpaper") && root.classList.contains("codex-dream-skin") &&
+        observedShellMain?.isConnected && isDisplayed(observedShellMain) &&
+        document.getElementById(STYLE_ID) && document.getElementById(CHROME_ID)) return;
+    ensure();
+  }, 4000);
   window[STATE_KEY].timer = timer;
   window.addEventListener("resize", resizeHandler, { passive: true });
+  document.addEventListener("visibilitychange", resumeHandler);
+  window.addEventListener("pageshow", resumeHandler);
   if (mediaHandler && mediaQuery) {
     mediaQuery.addEventListener("change", mediaHandler);
   }

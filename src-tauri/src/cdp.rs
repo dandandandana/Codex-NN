@@ -1,4 +1,4 @@
-use std::{io::Cursor, path::Path, time::Duration};
+use std::{collections::HashMap, io::Cursor, path::Path, time::Duration};
 
 use base64::{engine::general_purpose::STANDARD, Engine};
 use image::ImageReader;
@@ -13,7 +13,7 @@ use crate::{
     models::{ThemeManifest, VerificationReport},
 };
 
-const THEME_ENGINE_VERSION: &str = "0.5.6";
+const THEME_ENGINE_VERSION: &str = "0.5.9";
 const CSS: &str = include_str!("../resources/theme-engine/nn-theme.css");
 const RENDERER: &str = include_str!("../resources/theme-engine/renderer-inject.js");
 const DREAM_SKIN_ENGINE_VERSION: &str = "1.2.0";
@@ -259,9 +259,10 @@ pub async fn wait_and_apply(
     timeout: Duration,
 ) -> Result<usize, String> {
     let deadline = tokio::time::Instant::now() + timeout;
+    let mut verified_targets = HashMap::new();
     let mut last_error = locale::localize("尚未发现 Codex 页面", "No Codex page has been found");
     while tokio::time::Instant::now() < deadline {
-        match apply_all(port, payload).await {
+        match apply_all(port, payload, &mut verified_targets).await {
             Ok(count) if count > 0 => return Ok(count),
             Ok(_) => {
                 last_error = locale::localize(
@@ -280,12 +281,19 @@ pub async fn wait_and_apply(
 }
 
 pub async fn run_watcher(port: u16, payload: ThemePayload, mut stop: watch::Receiver<bool>) {
+    let mut verified_targets = HashMap::new();
     loop {
         if *stop.borrow() {
             break;
         }
-        if let Err(error) = apply_all(port, &payload).await {
-            eprintln!("[codex-nn] 守护注入失败：{error}");
+        tokio::select! {
+            biased;
+            _ = stop.changed() => break,
+            result = apply_all(port, &payload, &mut verified_targets) => {
+                if let Err(error) = result {
+                    eprintln!("[codex-nn] 守护注入失败：{error}");
+                }
+            }
         }
         tokio::select! {
             _ = tokio::time::sleep(Duration::from_millis(900)) => {}
@@ -353,24 +361,47 @@ pub async fn verify(port: u16, screenshot: Option<&Path>) -> Result<Verification
     })
 }
 
-async fn apply_all(port: u16, payload: &ThemePayload) -> Result<usize, String> {
+async fn apply_all(
+    port: u16,
+    payload: &ThemePayload,
+    verified_targets: &mut HashMap<String, String>,
+) -> Result<usize, String> {
     let targets = list_targets(port).await?;
-    let mut count = 0;
+    let count = targets.len();
+    verified_targets
+        .retain(|socket, _| targets.iter().any(|t| &t.web_socket_debugger_url == socket));
     for target in targets {
-        let mut session = connect_verified(&target, port).await?;
-        let marker = format!("window.__CODEX_NN_THEME_STATE__?.version === {version} && window.__CODEX_NN_THEME_STATE__?.themeId === {theme} && window.__CODEX_NN_THEME_STATE__?.revision === {revision}", version = serde_json::to_string(THEME_ENGINE_VERSION).unwrap(), theme = serde_json::to_string(&payload.theme_id).unwrap(), revision = serde_json::to_string(&payload.revision).unwrap());
-        if session.evaluate(&marker).await?.as_bool() != Some(true) {
-            let result = session.evaluate(&payload.script).await?;
-            if result.get("installed").and_then(Value::as_bool) != Some(true) {
-                return Err(locale::localize(
-                    "渲染脚本没有返回成功标记",
-                    "The renderer did not return a success marker",
-                ));
-            }
-        }
-        count += 1;
+        let known = verified_targets.get(&target.web_socket_debugger_url) == Some(&target.url);
+        apply_target(port, &target, payload, known).await?;
+        verified_targets.insert(target.web_socket_debugger_url, target.url);
     }
     Ok(count)
+}
+
+async fn apply_target(
+    port: u16,
+    target: &Target,
+    payload: &ThemePayload,
+    previously_verified: bool,
+) -> Result<(), String> {
+    let mut session = CdpSession::connect(&target.web_socket_debugger_url, port).await?;
+    let marker = format!("window.__CODEX_NN_THEME_STATE__?.version === {version} && window.__CODEX_NN_THEME_STATE__?.themeId === {theme} && window.__CODEX_NN_THEME_STATE__?.revision === {revision}", version = serde_json::to_string(THEME_ENGINE_VERSION).unwrap(), theme = serde_json::to_string(&payload.theme_id).unwrap(), revision = serde_json::to_string(&payload.revision).unwrap());
+    // A known, current document needs no style/layout reads during a sidebar animation.
+    if previously_verified && session.evaluate(&marker).await?.as_bool() == Some(true) {
+        return Ok(());
+    }
+    verify_page(&mut session, target).await?;
+    if !previously_verified && session.evaluate(&marker).await?.as_bool() == Some(true) {
+        return Ok(());
+    }
+    let result = session.evaluate(&payload.script).await?;
+    if result.get("installed").and_then(Value::as_bool) != Some(true) {
+        return Err(locale::localize(
+            "渲染脚本没有返回成功标记",
+            "The renderer did not return a success marker",
+        ));
+    }
+    Ok(())
 }
 
 async fn list_targets(port: u16) -> Result<Vec<Target>, String> {
@@ -419,8 +450,11 @@ fn is_codex_page_target(target: &Target) -> bool {
 
 async fn connect_verified(target: &Target, port: u16) -> Result<CdpSession, String> {
     let mut session = CdpSession::connect(&target.web_socket_debugger_url, port).await?;
-    session.send("Runtime.enable", json!({})).await?;
-    session.send("Page.enable", json!({})).await?;
+    verify_page(&mut session, target).await?;
+    Ok(session)
+}
+
+async fn verify_page(session: &mut CdpSession, target: &Target) -> Result<(), String> {
     let probe = session.evaluate(PROBE_SCRIPT).await?;
     if probe.get("codex").and_then(Value::as_bool) != Some(true) {
         return Err(locale::localize(
@@ -428,7 +462,7 @@ async fn connect_verified(target: &Target, port: u16) -> Result<CdpSession, Stri
             &format!("Rejected a non-Codex page target: {}", target.id),
         ));
     }
-    Ok(session)
+    Ok(())
 }
 
 async fn capture(session: &mut CdpSession, path: &Path) -> Result<(), String> {
@@ -466,7 +500,7 @@ async fn capture(session: &mut CdpSession, path: &Path) -> Result<(), String> {
 const PROBE_SCRIPT: &str = r#"(() => {
   const visibleMatch = (scope, selector) => [...scope.querySelectorAll(selector)].find(node =>
     node.checkVisibility?.({ visibilityProperty: true }) ?? node.getBoundingClientRect().width > 0);
-  const current = visibleMatch(document, 'main[data-app-shell-main-surface]');
+  const current = visibleMatch(document, 'main[data-app-shell-main-surface="default"]') || visibleMatch(document, 'main[data-app-shell-main-surface]');
   if (current && location.protocol === 'app:' && location.hostname === '-' && location.pathname === '/index.html') {
     const sidebar = document.querySelector('.app-shell-left-panel[data-app-shell-left-panel-appearance]');
     const composer = visibleMatch(current, '[data-composer-surface-variant] [data-codex-composer]');
@@ -477,7 +511,32 @@ const PROBE_SCRIPT: &str = r#"(() => {
   const content = shell && visibleMatch(shell, '.composer-surface-chrome, [role="main"]');
   return { codex: !!(shell && sidebar && content) };
 })()"#;
-const REMOVE_SCRIPT: &str = r#"(() => { const state = window.__CODEX_NN_THEME_STATE__ || window.__CODEX_DREAM_SKIN_STATE__; if (state?.cleanup) return state.cleanup(); const root = document.documentElement; root?.classList.remove('codex-nn-theme', 'codex-dream-skin'); for (const name of ['data-nn-theme-shell', 'data-nn-theme-layout', 'data-nn-theme-page', 'data-nn-window-wallpaper', 'data-nn-art-wide', 'data-nn-art-safe-area', 'data-nn-task-mode', 'data-nn-art-aspect', 'data-nn-art-ready', 'data-dream-shell', 'data-dream-art-wide', 'data-dream-art-safe', 'data-dream-task-mode', 'data-dream-art-safe-area', 'data-dream-art-task-mode', 'data-dream-art-aspect', 'data-dream-art-ready']) root?.removeAttribute(name); for (const name of ['--nn-theme-art', '--nn-art-focus-x', '--nn-art-focus-y', '--nn-art-position', '--dream-skin-art', '--dream-art-focus-x', '--dream-art-focus-y', '--dream-art-position']) root?.style.removeProperty(name); document.getElementById('codex-nn-theme-style')?.remove(); document.getElementById('codex-nn-theme-chrome')?.remove(); document.getElementById('codex-dream-skin-style')?.remove(); document.getElementById('codex-dream-skin-chrome')?.remove(); delete window.__CODEX_NN_THEME_STATE__; delete window.__CODEX_DREAM_SKIN_STATE__; return true; })()"#;
+const REMOVE_SCRIPT: &str = r#"(() => {
+  const state = window.__CODEX_NN_THEME_STATE__ || window.__CODEX_DREAM_SKIN_STATE__;
+  if (state?.cleanup) return state.cleanup();
+  const root = document.documentElement;
+  root?.classList.remove('codex-nn-theme', 'codex-dream-skin');
+  for (const name of [
+    'data-nn-theme-shell', 'data-nn-theme-layout', 'data-nn-theme-page', 'data-nn-window-wallpaper',
+    'data-nn-art-wide', 'data-nn-art-safe-area', 'data-nn-task-mode', 'data-nn-art-aspect', 'data-nn-art-ready',
+    'data-dream-shell', 'data-dream-window-wallpaper', 'data-dream-shared-window', 'data-dream-page',
+    'data-dream-art-wide', 'data-dream-art-safe', 'data-dream-task-mode', 'data-dream-art-safe-area',
+    'data-dream-art-task-mode', 'data-dream-art-aspect', 'data-dream-art-ready',
+  ]) root?.removeAttribute(name);
+  for (const frame of document.querySelectorAll('[data-dream-home-scrim]')) {
+    frame.removeAttribute('data-dream-home-scrim');
+  }
+  for (const name of [
+    '--nn-theme-art', '--nn-art-focus-x', '--nn-art-focus-y', '--nn-art-position',
+    '--dream-skin-art', '--dream-art-focus-x', '--dream-art-focus-y', '--dream-art-position',
+  ]) root?.style.removeProperty(name);
+  for (const id of ['codex-nn-theme-style', 'codex-nn-theme-chrome', 'codex-dream-skin-style', 'codex-dream-skin-chrome']) {
+    document.getElementById(id)?.remove();
+  }
+  delete window.__CODEX_NN_THEME_STATE__;
+  delete window.__CODEX_DREAM_SKIN_STATE__;
+  return true;
+})()"#;
 const VERIFY_SCRIPT: &str = r#"(() => {
   const visible = node => {
     if (!node || node.checkVisibility?.({ visibilityProperty: true }) === false) return false;
@@ -495,14 +554,15 @@ const VERIFY_SCRIPT: &str = r#"(() => {
   const state = window.__CODEX_NN_THEME_STATE__;
   const dreamEngine = state?.engine === 'dream-skin';
   const chrome = document.getElementById(dreamEngine ? 'codex-dream-skin-chrome' : 'codex-nn-theme-chrome');
-  const shellMain = visibleMatch(document, 'main[data-app-shell-main-surface]') || visibleMatch(document, 'main.main-surface');
+  const shellMain = visibleMatch(document, 'main[data-app-shell-main-surface="default"]') ||
+    visibleMatch(document, 'main[data-app-shell-main-surface]') || visibleMatch(document, 'main.main-surface');
   if (!shellMain) return { pass: false, message: 'Codex main surface not found' };
   const home = shellMain.querySelector(dreamEngine ? '.dream-skin-home' : '.nn-theme-home');
   const layout = state?.layout || null;
   const thread = visibleMatch(shellMain, '.thread-scroll-container');
-  const gameSource = shellMain.querySelector('[data-feature="game-source"]');
-  const nativeFeedHome = !dreamEngine && !thread && !!visibleMatch(shellMain, '[data-home-feed-composer] [data-codex-composer]');
-  const actualPage = nativeFeedHome || (gameSource && !thread) ? 'home' : 'thread';
+  const nativeFeedHome = !thread && !!visibleMatch(shellMain, '[data-home-feed-composer] [data-codex-composer]');
+  const legacyHome = !thread && !!visibleMatch(shellMain, '[data-feature="game-source"], [data-testid="home-icon"]');
+  const actualPage = nativeFeedHome || legacyHome ? 'home' : 'thread';
   const composerRequired = actualPage === 'home' || !!thread;
   const page = dreamEngine ? actualPage : root.dataset.nnThemePage || null;
   const suggestions = home?.querySelector('.group\\/home-suggestions') || null;
@@ -511,19 +571,49 @@ const VERIFY_SCRIPT: &str = r#"(() => {
   const taskMode = root.getAttribute(dreamEngine ? 'data-dream-task-mode' : 'data-nn-task-mode');
   const immersiveExpected = actualPage === 'thread' && (taskMode === 'ambient' || taskMode === 'banner');
   const modernThread = !!thread && shellMain.hasAttribute('data-app-shell-main-surface');
-  const mainWallpaperExpected = !dreamEngine && layout === 'miku-future' && artWide &&
-    (nativeFeedHome || (modernThread && immersiveExpected));
-  const immersiveHomeExpected = actualPage === 'home' && artWide && (dreamEngine || mainWallpaperExpected);
-  let wallpaperPresent = true;
-  if (mainWallpaperExpected) {
-    wallpaperPresent = !!state?.artUrl?.startsWith('blob:') &&
-      getComputedStyle(shellMain).backgroundImage.includes(`url("${state.artUrl}")`);
-  } else if (immersiveExpected || immersiveHomeExpected) {
-    const background = dreamEngine || artWide
-      ? getComputedStyle(document.body).backgroundImage
-      : getComputedStyle(shellMain, '::before').backgroundImage;
-    wallpaperPresent = background.includes('blob:');
+  const modernWallpaper = artWide && (nativeFeedHome || (modernThread && immersiveExpected));
+  const miku = layout === 'miku-future';
+  const immersiveHomeExpected = actualPage === 'home' && artWide && (dreamEngine || (miku && nativeFeedHome));
+  const frame = shellMain.closest('[data-app-shell-frame="true"]');
+  const sharedWindow = !!frame && shellMain.matches('main[data-app-shell-main-surface="default"]') &&
+    root.dataset.codexOs === 'win32' && (dreamEngine || miku) && modernWallpaper;
+  const windowMarker = root.getAttribute(dreamEngine ? 'data-dream-window-wallpaper' : 'data-nn-window-wallpaper');
+  const windowMarked = windowMarker !== null;
+  const windowStateMatches = windowMarked === sharedWindow && (!dreamEngine || !sharedWindow || windowMarker === actualPage);
+  const wallpaperRequired = immersiveExpected || immersiveHomeExpected;
+  let wallpaperOwner = null;
+  let currentWallpaper = false;
+  if (wallpaperRequired) {
+    const localMain = miku && modernWallpaper && !sharedWindow;
+    wallpaperOwner = !artWide ? 'main::before' : localMain ? 'main' : 'body';
+    const ownerStyle = wallpaperOwner === 'main::before' ? getComputedStyle(shellMain, '::before')
+      : getComputedStyle(localMain ? shellMain : document.body);
+    currentWallpaper = !!state?.artUrl?.startsWith('blob:') &&
+      ownerStyle.backgroundImage.includes(`url("${state.artUrl}")`) &&
+      (wallpaperOwner !== 'main::before' || !['none', 'normal'].includes(ownerStyle.content));
   }
+  // Chromium serializes the themes' sRGB gradient stops as rgb()/rgba().
+  // An opaque frame, backing, or pane hides the artwork even when body owns the correct URL.
+  const clearsWallpaper = (node, tint = 'none') => {
+    const style = getComputedStyle(node);
+    if (!['transparent', 'rgba(0, 0, 0, 0)'].includes(style.backgroundColor)) return false;
+    const image = style.backgroundImage;
+    if (image === 'none') return tint !== 'required';
+    if (tint === 'none' || !image.startsWith('linear-gradient(') || image.includes('url(')) return false;
+    const stops = image.match(/rgba?\([^)]+\)/g) || [];
+    return stops.length >= 2 && stops.every(stop =>
+      stop.startsWith('rgba(') && parseFloat(stop.slice(stop.lastIndexOf(',') + 1)) < 1);
+  };
+  let blockedLayer = null;
+  if (sharedWindow) {
+    const backings = [...frame.querySelectorAll('[data-app-shell-surface-backing="true"]')].filter(visible);
+    const frameTint = dreamEngine ? 'required' : miku && thread ? 'optional' : 'none';
+    if (!clearsWallpaper(frame, frameTint)) blockedLayer = 'frame';
+    else if (backings.some(node => !clearsWallpaper(node) || getComputedStyle(node, '::after').boxShadow !== 'none')) blockedLayer = 'backing';
+    else if (!clearsWallpaper(shellMain)) blockedLayer = 'main';
+    else if (getComputedStyle(shellMain).getPropertyValue('--app-shell-content-fade').trim() !== 'none') blockedLayer = 'content-fade';
+  }
+  const wallpaperPresent = currentWallpaper && !blockedLayer && windowStateMatches;
   const result = {
     installed: document.documentElement.classList.contains(dreamEngine ? 'codex-dream-skin' : 'codex-nn-theme'),
     version: state?.version || null,
@@ -544,6 +634,12 @@ const VERIFY_SCRIPT: &str = r#"(() => {
     nativeHome: nativeFeedHome || (actualPage === 'home' && layout === 'dream-skin'),
     artWide,
     taskMode,
+    wallpaperOwner,
+    currentWallpaper,
+    sharedWindow,
+    windowMarked,
+    windowMarker,
+    blockedLayer,
     immersiveTask: !immersiveExpected || wallpaperPresent,
     immersiveHome: !immersiveHomeExpected || wallpaperPresent,
     hero: box(home?.firstElementChild?.firstElementChild?.firstElementChild),
@@ -552,9 +648,8 @@ const VERIFY_SCRIPT: &str = r#"(() => {
   };
   const nativeLayout = layout === 'dream-skin';
   const nativeLayoutPass = !nativeLayout || (dreamEngine
-    ? (actualPage === 'home'
-      ? (!!home && !!shellMain?.classList.contains('dream-skin-home-shell'))
-      : (!home && !shellMain?.classList.contains('dream-skin-home-shell')))
+    ? (shellMain.classList.contains('dream-skin-home-shell') === (actualPage === 'home') &&
+       !!home === (actualPage === 'home' && !nativeFeedHome))
     : (!shellMain?.classList.contains('nn-theme-home-shell') && !home));
   const composedLayoutPass = nativeLayout || (actualPage === 'home' && !nativeFeedHome
     ? (!!home && !!shellMain?.classList.contains('nn-theme-home-shell') && !!chrome?.classList.contains('nn-theme-home-shell'))
@@ -565,7 +660,7 @@ const VERIFY_SCRIPT: &str = r#"(() => {
     : nativeLayout ? !result.chromePresent : (result.chromePresent && result.pointerEvents === 'none');
   result.pass = result.installed && result.stylePresent && chromePass && result.sidebar &&
     (!result.composerRequired || result.composer) && result.immersiveTask && result.immersiveHome &&
-    !result.overflowX && result.pageStateMatches && nativeLayoutPass &&
+    !result.overflowX && result.pageStateMatches && windowStateMatches && nativeLayoutPass &&
     composedLayoutPass && composedHomePass;
   return result;
 })()"#;
@@ -573,6 +668,87 @@ const VERIFY_SCRIPT: &str = r#"(() => {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[tokio::test]
+    async fn stopping_watcher_cancels_an_unresponsive_poll() {
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let port = listener.local_addr().unwrap().port();
+        let (stop, receiver) = watch::channel(false);
+        let payload = ThemePayload {
+            theme_id: "test".into(),
+            revision: "current".into(),
+            script: String::new(),
+        };
+        let watcher = tokio::spawn(run_watcher(port, payload, receiver));
+        let (_stalled_request, _) = listener.accept().await.unwrap();
+        stop.send(true).unwrap();
+        tokio::time::timeout(Duration::from_secs(1), watcher)
+            .await
+            .expect("stopping must not wait for the request timeout")
+            .unwrap();
+    }
+
+    #[tokio::test]
+    async fn watcher_skips_layout_on_current_targets_and_rechecks_before_injection() {
+        use futures_util::{SinkExt, StreamExt};
+        use tokio::net::TcpListener;
+        use tokio_tungstenite::{accept_async, tungstenite::Message};
+
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let port = listener.local_addr().unwrap().port();
+        let target = Target {
+            id: "codex".into(),
+            kind: "page".into(),
+            title: String::new(),
+            url: "app://-/index.html".into(),
+            web_socket_debugger_url: format!("ws://127.0.0.1:{port}/devtools/page/codex"),
+        };
+        let payload = ThemePayload {
+            theme_id: "test".into(),
+            revision: "current".into(),
+            script: "installFixture()".into(),
+        };
+        for (known, current, codex, expected) in [
+            (false, true, true, vec!["probe", "marker"]),
+            (true, true, true, vec!["marker"]),
+            (true, false, true, vec!["marker", "probe", "install"]),
+            (true, false, false, vec!["marker", "probe"]),
+            (false, true, false, vec!["probe"]),
+        ] {
+            let serve = async {
+                let (stream, _) = listener.accept().await.unwrap();
+                let mut socket = accept_async(stream).await.unwrap();
+                let mut commands = Vec::new();
+                while let Some(Ok(Message::Text(text))) = socket.next().await {
+                    let command: Value = serde_json::from_str(&text).unwrap();
+                    assert_eq!(command["method"], "Runtime.evaluate");
+                    let expression = command["params"]["expression"].as_str().unwrap();
+                    let (name, value) = if expression == PROBE_SCRIPT {
+                        ("probe", json!({ "codex": codex }))
+                    } else if expression == payload.script {
+                        ("install", json!({ "installed": true }))
+                    } else {
+                        assert!(expression.contains(THEME_ENGINE_VERSION));
+                        assert!(expression.contains(&payload.theme_id));
+                        assert!(expression.contains(&payload.revision));
+                        ("marker", json!(current))
+                    };
+                    commands.push(name);
+                    let reply =
+                        json!({ "id": command["id"], "result": { "result": { "value": value } } });
+                    socket
+                        .send(Message::Text(reply.to_string().into()))
+                        .await
+                        .unwrap();
+                }
+                commands
+            };
+            let (result, commands) =
+                tokio::join!(apply_target(port, &target, &payload, known), serve);
+            assert_eq!(result.is_ok(), codex);
+            assert_eq!(commands, expected);
+        }
+    }
 
     #[test]
     fn builds_a_complete_built_in_payload() {

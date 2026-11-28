@@ -304,7 +304,8 @@ html.codex-dream-skin:is([data-dream-task-mode="ambient"], [data-dream-art-task-
   height: auto;
 }
 
-html.codex-dream-skin:is([data-dream-task-mode="ambient"], [data-dream-art-task-mode="ambient"], [data-dream-task-mode="banner"], [data-dream-art-task-mode="banner"])[data-dream-art-wide="true"]:has(main:is(.main-surface, [data-app-shell-main-surface]):not(.dream-skin-home-shell)) body {
+html.codex-dream-skin[data-dream-art-wide="true"][data-dream-page="home"] body,
+html.codex-dream-skin:is([data-dream-task-mode="ambient"], [data-dream-art-task-mode="ambient"], [data-dream-task-mode="banner"], [data-dream-art-task-mode="banner"])[data-dream-art-wide="true"][data-dream-page="thread"] body {
   background-image: var(--dream-skin-art) !important;
   background-position: var(--ds-art-position) !important;
   background-size: cover !important;
@@ -312,11 +313,11 @@ html.codex-dream-skin:is([data-dream-task-mode="ambient"], [data-dream-art-task-
   background-attachment: fixed !important;
 }
 
-html.codex-dream-skin:is([data-dream-task-mode="ambient"], [data-dream-art-task-mode="ambient"], [data-dream-task-mode="banner"], [data-dream-art-task-mode="banner"])[data-dream-art-wide="true"]:has(main:is(.main-surface, [data-app-shell-main-surface]):not(.dream-skin-home-shell))
+html.codex-dream-skin:is([data-dream-task-mode="ambient"], [data-dream-art-task-mode="ambient"], [data-dream-task-mode="banner"], [data-dream-art-task-mode="banner"])[data-dream-art-wide="true"][data-dream-page="thread"]
   aside.app-shell-left-panel {
-  background: linear-gradient(90deg,
+  background: var(--ds-window-pane-fill, linear-gradient(90deg,
     var(--ds-task-immersive-sidebar),
-    var(--ds-task-immersive-edge) 100%) !important;
+    var(--ds-task-immersive-edge) 100%)) !important;
   border: 0 !important;
   border-radius: 0 !important;
   box-shadow: none !important;
@@ -325,17 +326,17 @@ html.codex-dream-skin:is([data-dream-task-mode="ambient"], [data-dream-art-task-
 
 /* Native sidebar resize chrome inherits the sidebar background and extends
    20px into the main surface. Keeping it clear preserves one continuous image. */
-html.codex-dream-skin:is([data-dream-task-mode="ambient"], [data-dream-art-task-mode="ambient"], [data-dream-task-mode="banner"], [data-dream-art-task-mode="banner"])[data-dream-art-wide="true"]:has(main:is(.main-surface, [data-app-shell-main-surface]):not(.dream-skin-home-shell))
+html.codex-dream-skin:is([data-dream-task-mode="ambient"], [data-dream-art-task-mode="ambient"], [data-dream-task-mode="banner"], [data-dream-art-task-mode="banner"])[data-dream-art-wide="true"][data-dream-page="thread"]
   aside.app-shell-left-panel::after {
   background: transparent !important;
 }
 
-html.codex-dream-skin:is([data-dream-task-mode="ambient"], [data-dream-art-task-mode="ambient"], [data-dream-task-mode="banner"], [data-dream-art-task-mode="banner"])[data-dream-art-wide="true"]:has(main:is(.main-surface, [data-app-shell-main-surface]):not(.dream-skin-home-shell))
+html.codex-dream-skin:is([data-dream-task-mode="ambient"], [data-dream-art-task-mode="ambient"], [data-dream-task-mode="banner"], [data-dream-art-task-mode="banner"])[data-dream-art-wide="true"][data-dream-page="thread"]
   main:is(.main-surface, [data-app-shell-main-surface]):not(.dream-skin-home-shell) {
-  background: linear-gradient(90deg,
+  background: var(--ds-window-pane-fill, linear-gradient(90deg,
     var(--ds-task-immersive-edge),
     var(--ds-task-immersive-mid) 64%,
-    var(--ds-task-immersive-far)) !important;
+    var(--ds-task-immersive-far))) !important;
   border: 0 !important;
   border-radius: 0 !important;
   box-shadow: none !important;
@@ -346,7 +347,7 @@ html.codex-dream-skin:is([data-dream-task-mode="ambient"], [data-dream-art-task-
   content: none;
 }
 
-html.codex-dream-skin:is([data-dream-task-mode="ambient"], [data-dream-art-task-mode="ambient"], [data-dream-task-mode="banner"], [data-dream-art-task-mode="banner"])[data-dream-art-wide="true"]:has(main:is(.main-surface, [data-app-shell-main-surface]):not(.dream-skin-home-shell))
+html.codex-dream-skin:is([data-dream-task-mode="ambient"], [data-dream-art-task-mode="ambient"], [data-dream-task-mode="banner"], [data-dream-art-task-mode="banner"])[data-dream-art-wide="true"][data-dream-page="thread"]
   :is(.composer-surface-chrome, :where(main[data-app-shell-main-surface]) [data-composer-surface-variant]) {
   background: var(--ds-immersive-composer-solid) !important;
   border: 0 !important;
@@ -357,7 +358,7 @@ html.codex-dream-skin:is([data-dream-task-mode="ambient"], [data-dream-art-task-
   backdrop-filter: none !important;
 }
 
-html.codex-dream-skin:is([data-dream-task-mode="ambient"], [data-dream-art-task-mode="ambient"], [data-dream-task-mode="banner"], [data-dream-art-task-mode="banner"])[data-dream-art-wide="true"]:has(main:is(.main-surface, [data-app-shell-main-surface]):not(.dream-skin-home-shell))
+html.codex-dream-skin:is([data-dream-task-mode="ambient"], [data-dream-art-task-mode="ambient"], [data-dream-task-mode="banner"], [data-dream-art-task-mode="banner"])[data-dream-art-wide="true"][data-dream-page="thread"]
   main:is(.main-surface, [data-app-shell-main-surface]) > header.app-header-tint {
   background: transparent !important;
   border-bottom: 0 !important;
@@ -768,35 +769,28 @@ html.codex-dream-skin :is(.composer-surface-chrome, :where(main[data-app-shell-m
 
 /* A wide image can carry the home screen too. The native hero remains live,
    but the artwork is painted once on the window instead of repeated in a card. */
-html.codex-dream-skin[data-dream-art-wide="true"]:has(main:is(.main-surface, [data-app-shell-main-surface]).dream-skin-home-shell) body {
-  background-image: var(--dream-skin-art) !important;
-  background-position: var(--ds-art-position) !important;
-  background-size: cover !important;
-  background-repeat: no-repeat !important;
-  background-attachment: fixed !important;
-}
 
-html.codex-dream-skin[data-dream-art-wide="true"]:has(main:is(.main-surface, [data-app-shell-main-surface]).dream-skin-home-shell)
+html.codex-dream-skin[data-dream-art-wide="true"][data-dream-page="home"]
   aside.app-shell-left-panel {
-  background: linear-gradient(90deg,
+  background: var(--ds-window-pane-fill, linear-gradient(90deg,
     var(--ds-immersive-sidebar),
-    var(--ds-immersive-edge) 100%) !important;
+    var(--ds-immersive-edge) 100%)) !important;
   border: 0 !important;
   border-radius: 0 !important;
   box-shadow: none !important;
   backdrop-filter: none !important;
 }
 
-html.codex-dream-skin[data-dream-art-wide="true"]:has(main:is(.main-surface, [data-app-shell-main-surface]).dream-skin-home-shell)
+html.codex-dream-skin[data-dream-art-wide="true"][data-dream-page="home"]
   aside.app-shell-left-panel::after {
   background: transparent !important;
 }
 
 html.codex-dream-skin[data-dream-art-wide="true"] main:is(.main-surface, [data-app-shell-main-surface]).dream-skin-home-shell {
-  background: linear-gradient(90deg,
+  background: var(--ds-window-pane-fill, linear-gradient(90deg,
     var(--ds-immersive-edge),
     var(--ds-immersive-mid) 64%,
-    var(--ds-immersive-far)) !important;
+    var(--ds-immersive-far))) !important;
   border: 0 !important;
   border-radius: 0 !important;
   box-shadow: none !important;
@@ -937,7 +931,7 @@ html.codex-dream-skin :is(.composer-surface-chrome, :where(main[data-app-shell-m
 }
 
 html.codex-dream-skin .dream-skin-home-utility button *,
-html.codex-dream-skin :is(.composer-surface-chrome, :where(main[data-app-shell-main-surface]) [data-composer-surface-variant]) button:not([class~="bg-token-foreground"]) * {
+html.codex-dream-skin :is(.composer-surface-chrome, :where(main[data-app-shell-main-surface]) [data-composer-surface-variant]) button:not(.bg-token-foreground) * {
   color: currentColor !important;
 }
 
@@ -993,6 +987,115 @@ html.codex-dream-skin[data-dream-art-wide="true"] main:is(.main-surface, [data-a
   background: transparent !important;
 }
 
+/* Carry one scrim across the title bar, sidebar and main surface. The art
+   stays on body and the two panes no longer paint a second shade over it. */
+html[data-dream-shared-window] [data-app-shell-frame="true"] {
+  background: linear-gradient(90deg, var(--ds-task-immersive-edge),
+    var(--ds-task-immersive-mid) 64%, var(--ds-task-immersive-far)) !important;
+}
+
+html[data-dream-shared-window] [data-app-shell-frame="true"][data-dream-home-scrim] {
+  background-image: linear-gradient(90deg, var(--ds-immersive-edge),
+    var(--ds-immersive-mid) 64%, var(--ds-immersive-far)) !important;
+}
+
+html[data-dream-shared-window] [data-app-shell-frame="true"] [data-app-shell-surface-backing="true"] {
+  background: transparent !important;
+}
+
+html[data-dream-shared-window] [data-app-shell-frame="true"] [data-app-shell-surface-backing="true"]::after {
+  box-shadow: none !important;
+}
+
+html[data-dream-shared-window] main[data-app-shell-main-surface="default"],
+html[data-dream-shared-window] [data-app-shell-frame="true"] aside.app-shell-left-panel {
+  --ds-window-pane-fill: transparent;
+}
+
+html.codex-dream-skin[data-dream-shared-window] [data-app-shell-frame="true"] main[data-app-shell-main-surface="default"] {
+  background: transparent !important;
+  --app-shell-content-fade: none;
+  --thread-header-fade: none;
+}
+
+html[data-dream-shared-window] #codex-dream-skin-chrome {
+  display: none;
+}
+
+/* The native trailing controls read this variable from the composer root.
+   Keep independent controls and active drag feedback on their own surfaces. */
+html[data-dream-shared-window] main[data-app-shell-main-surface="default"]
+  :is([data-home-feed-composer], [data-thread-composer-backdrop])
+  :is([data-composer-surface-variant="default"], [data-composer-surface-variant="opaque"]):not([data-composer-drag-active]) {
+  --composer-layout-surface-background: var(--ds-immersive-composer-solid) !important;
+}
+
+/* A sticky conversation footer paints two separate bands behind the editor. */
+html[data-dream-shared-window] main[data-app-shell-main-surface="default"] .thread-scroll-container
+  > .pointer-events-none:has(> [data-thread-scroll-footer])::before,
+html[data-dream-shared-window] main[data-app-shell-main-surface="default"] .thread-scroll-container
+  > .pointer-events-none:has(> [data-thread-scroll-footer])::after {
+  background: none !important;
+}
+
+/* On the new-chat page the inner composer body paints its own native fill.
+   Use the same readable surface as the conversation composer. */
+html[data-dream-shared-window] main[data-app-shell-main-surface="default"] [data-home-feed-composer] [data-composer-body] {
+  --composer-layout-surface-fill: var(--ds-immersive-composer-solid);
+  --color-text: var(--ds-text);
+  --color-text-primary: var(--ds-text);
+  --color-text-secondary: var(--ds-muted);
+  --color-text-tertiary: var(--ds-muted);
+  --composer-editor-placeholder-opacity: 1;
+  color: var(--ds-text);
+  background-color: var(--ds-immersive-composer-solid) !important;
+}
+
+html[data-dream-shared-window] main[data-app-shell-main-surface="default"] [data-composer-surface-variant]
+  .ProseMirror [data-placeholder]::before {
+  color: var(--ds-muted) !important;
+  opacity: 1 !important;
+}
+
+/* A forced dark wallpaper can run inside native light mode. Bridge only the
+   content painted over the art; opaque tool cards keep their native palette. */
+html[data-dream-shared-window][data-dream-shell="dark"] [data-app-shell-frame="true"]
+  :is([data-app-shell-header-toolbar], [data-app-shell-workspace-layout-toggle]),
+html[data-dream-shared-window][data-dream-shell="dark"] main[data-app-shell-main-surface="default"] > header,
+html[data-dream-shared-window][data-dream-shell="dark"] main[data-app-shell-main-surface="default"]
+  :is([data-feature="game-source"], [data-response-update-turn] > [data-markdown-text-style], .rich-text-user-turn,
+      [class~="group/activity-header"]) {
+  --color-text: var(--ds-text);
+  --color-text-primary: var(--ds-text);
+  --color-text-secondary: var(--ds-muted);
+  --color-text-tertiary: var(--ds-muted);
+  --color-token-foreground: var(--ds-text);
+  --color-token-text-primary: var(--ds-text);
+  --color-icon-primary: var(--ds-text);
+  --color-icon-secondary: var(--ds-muted);
+  --color-icon-tertiary: var(--ds-muted);
+  color: var(--ds-text);
+}
+
+html[data-dream-shared-window][data-dream-shell="dark"] main[data-app-shell-main-surface="default"]
+  :is(.bg-user-message, .text-user-message, .rich-text-user-turn) {
+  --color-background-user-message: rgb(var(--ds-panel-rgb) / .90);
+  --color-text-user-message: var(--ds-text);
+}
+
+/* Native window navigation and sidebar titles can set a translucent light-mode
+   foreground directly. Keep the native hover, disabled and menu surfaces. */
+html[data-dream-shared-window][data-dream-shell="dark"] [data-app-shell-frame="true"]
+  aside.app-shell-left-panel :is(.sidebar-item[data-app-action-sidebar-project-id], [data-app-action-sidebar-section-heading],
+    [data-app-action-sidebar-thread-row] [data-interactive-row-button],
+    :is(.sidebar-item[data-app-action-sidebar-project-id], [data-app-action-sidebar-thread-row]) [data-marquee-content]),
+html[data-dream-shared-window][data-dream-shell="dark"] [data-app-shell-frame="true"]
+  > .h-toolbar-sm
+  :is([data-control-group] > button, [data-control-group] > button svg, [role="menubar"] > button[role="menuitem"]) {
+  color: var(--ds-text) !important;
+  text-shadow: 0 1px 2px rgb(var(--ds-bg-rgb) / .8);
+}
+
 /* Codex paints a second opaque fade behind the sticky composer. The composer
    already owns its readable surface, so retaining this layer creates a false
    bottom panel and makes the control look duplicated. */
@@ -1001,7 +1104,7 @@ html.codex-dream-skin[data-dream-art-wide="true"] main:is(.main-surface, [data-a
   background: transparent !important;
 }
 
-.dream-skin-home div:has(> .horizontal-scroll-fade-mask .group\/project-selector) {
+.dream-skin-home .dream-skin-project-row {
   position: relative;
   padding-top: 28px !important;
   border: 1px solid rgb(var(--ds-muted-rgb) / .16);
@@ -1009,7 +1112,7 @@ html.codex-dream-skin[data-dream-art-wide="true"] main:is(.main-surface, [data-a
   background: rgb(var(--ds-panel-rgb) / .92) !important;
 }
 
-.dream-skin-home div:has(> .horizontal-scroll-fade-mask .group\/project-selector)::before {
+.dream-skin-home .dream-skin-project-row::before {
   content: var(--dream-skin-project-label, "选择项目");
   position: absolute;
   left: 13px;
