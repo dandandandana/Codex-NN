@@ -17,6 +17,12 @@ mod theme_designer_plugin;
 #[cfg(test)]
 mod integration_tests;
 
+// Tauri links the manifest to binary targets. The library test executable also
+// needs its Common Controls v6 dependency before the Windows loader starts it.
+#[cfg(all(test, target_os = "windows", target_env = "msvc"))]
+#[link(name = "resource", kind = "static", modifiers = "-bundle")]
+unsafe extern "C" {}
+
 use std::sync::{
     atomic::{AtomicBool, Ordering},
     Arc,

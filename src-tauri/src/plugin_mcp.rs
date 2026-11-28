@@ -523,7 +523,11 @@ mod tests {
         let message = api_error_message(&json!({
             "error": { "message": "CDP 不可用", "recovery": "从 App 重启 Codex" }
         }));
-        assert!(message.contains("处理方法"));
+        assert!(matches!(
+            message.as_str(),
+            "CDP 不可用\n处理方法: 从 App 重启 Codex"
+                | "CDP 不可用\nHow to resolve: 从 App 重启 Codex"
+        ));
     }
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]

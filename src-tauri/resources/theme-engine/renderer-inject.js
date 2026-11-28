@@ -85,6 +85,19 @@
     node?.getAttribute?.("aria-label") || node?.textContent || ""
   ).replace(/\s+/g, " ").trim();
 
+  const isDisplayed = (element) => {
+    if (typeof element.checkVisibility === "function") {
+      return element.checkVisibility({ visibilityProperty: true });
+    }
+    if (getComputedStyle(element).visibility !== "visible") return false;
+    for (let ancestor = element; ancestor; ancestor = ancestor.parentElement) {
+      if (ancestor.hidden || getComputedStyle(ancestor).display === "none") return false;
+    }
+    return true;
+  };
+  const firstDisplayed = (root, selector) =>
+    Array.from(root.querySelectorAll(selector)).find(isDisplayed);
+
   const markSidebar = (aside) => {
     if (!aside) return;
     const navItems = new Map([
@@ -124,8 +137,7 @@
     String(label || "").replace(/\s+/g, " ").trim()
   ) || null;
 
-  const decorateAdventureSidebar = () => {
-    const sidebar = document.querySelector("aside.app-shell-left-panel");
+  const decorateAdventureSidebar = (sidebar) => {
     if (!sidebar || LAYOUT !== "adventure-atlas") return;
     sidebar.classList.add("nn-adventure-sidebar");
     const modeButton = sidebar.querySelector('button[aria-label*="切换模式"], button[aria-label*="Switch mode"]');
@@ -154,20 +166,31 @@
     }
   };
 
-  const clearPortalSidebar = () => {
-    document.querySelectorAll(".nn-theme-portal-universes").forEach((node) => node.remove());
+  const clearPortalSidebar = (root = document) => {
+    root.querySelectorAll(".nn-theme-portal-universes").forEach((node) => node.remove());
     for (const name of [
       "data-nn-portal-empty",
       "data-nn-portal-item",
       "data-nn-portal-nav",
       "data-nn-portal-section",
     ]) {
-      document.querySelectorAll(`[${name}]`).forEach((node) => node.removeAttribute(name));
+      root.querySelectorAll(`[${name}]`).forEach((node) => node.removeAttribute(name));
     }
   };
 
-  const markPortalSidebar = () => {
-    const sidebar = document.querySelector("aside.app-shell-left-panel");
+  const clearSidebar = (root) => {
+    if (root instanceof Element) root.classList.remove("nn-adventure-sidebar");
+    root.querySelectorAll(".nn-adventure-sidebar").forEach((node) => node.classList.remove("nn-adventure-sidebar"));
+    for (const name of [
+      "data-nn-sidebar-item", "data-nn-sidebar-section", "data-nn-adventure-brand",
+      "data-nn-adventure-nav", "data-nn-adventure-icon", "data-nn-adventure-thread", "data-nn-adventure-section",
+    ]) {
+      root.querySelectorAll(`[${name}]`).forEach((node) => node.removeAttribute(name));
+    }
+    clearPortalSidebar(root);
+  };
+
+  const markPortalSidebar = (sidebar) => {
     if (!sidebar) return;
     const navLabels = new Map([
       ["新建任务", "new"], ["New task", "new"],
@@ -580,6 +603,7 @@
     existingStyle.dataset.nnThemeVersion = VERSION;
   }
 
+  let markedSidebar = null;
   const ensure = () => {
     if (window[DISABLED_KEY]) return;
     const root = document.documentElement;
@@ -603,16 +627,24 @@
       style.dataset.nnThemeVersion = VERSION;
     }
 
-    const shellMain = document.querySelector("main.main-surface") || document.querySelector("main");
-    if (!shellMain || !document.body) return;
-    markSidebar(document.querySelector("aside.app-shell-left-panel") || document.querySelector("aside"));
-    decorateAdventureSidebar();
-    const homeIndicator = shellMain.querySelector('[data-testid="home-icon"]');
-    const gameSource = shellMain.querySelector('[data-feature="game-source"]');
-    const composer = shellMain.querySelector(".composer-surface-chrome");
-    const thread = shellMain.querySelector(".thread-scroll-container");
-    const isHome = Boolean(gameSource && !thread);
-    const suggestions = isHome
+    const shellMain = firstDisplayed(document, "main[data-app-shell-main-surface]") ||
+      firstDisplayed(document, "main.main-surface");
+    const sidebar = firstDisplayed(document, "aside[data-app-shell-left-panel-appearance]") ||
+      firstDisplayed(document, "aside.app-shell-left-panel");
+    if (markedSidebar && markedSidebar !== sidebar) clearSidebar(markedSidebar);
+    markedSidebar = sidebar;
+    markSidebar(sidebar);
+    decorateAdventureSidebar(sidebar);
+    const homeIndicator = shellMain?.querySelector('[data-testid="home-icon"]');
+    const gameSource = shellMain?.querySelector('[data-feature="game-source"]');
+    const composer = shellMain?.querySelector("[data-codex-composer]")?.closest("[data-composer-surface-variant]") ||
+      shellMain?.querySelector(".composer-surface-chrome");
+    const thread = shellMain && firstDisplayed(shellMain, ".thread-scroll-container");
+    // The new-chat wrapper uses display: contents; its editor owns the visible box.
+    const nativeHome = shellMain && firstDisplayed(shellMain, "[data-home-feed-composer] [data-codex-composer]");
+    const isHome = Boolean((gameSource || nativeHome) && !thread);
+    const legacyHome = isHome && !nativeHome;
+    const suggestions = legacyHome
       ? shellMain.querySelector(".group\\/home-suggestions")
       : null;
     const suggestionsSlot = suggestions?.parentElement || null;
@@ -620,7 +652,7 @@
       suggestionsSlot.parentElement?.contains(gameSource)
       ? suggestionsSlot
       : null;
-    const home = isHome
+    const home = legacyHome
       ? homeIndicator?.closest('[role="main"]') || gameSource?.closest('[role="main"]') ||
         sharedAncestor(gameSource, composer, shellMain)
       : null;
@@ -649,12 +681,16 @@
     for (const candidate of homeUtilityBars) candidate.classList.add("nn-theme-home-utility");
 
     const composedHome = Boolean(home && LAYOUT !== "dream-skin");
-    setAttribute(root, PAGE_ATTR, isHome ? "home" : "thread");
-    shellMain.classList.toggle("nn-theme-home-shell", composedHome);
-    if (LAYOUT === "portal-dimension") markPortalSidebar();
+    for (const candidate of document.querySelectorAll("main.nn-theme-home-shell")) {
+      if (candidate !== shellMain) candidate.classList.remove("nn-theme-home-shell");
+    }
+    if (shellMain) setAttribute(root, PAGE_ATTR, isHome ? "home" : "thread");
+    else root.removeAttribute(PAGE_ATTR);
+    shellMain?.classList.toggle("nn-theme-home-shell", composedHome);
+    if (LAYOUT === "portal-dimension") markPortalSidebar(sidebar);
     else clearPortalSidebar();
     let chrome = document.getElementById(CHROME_ID);
-    if (LAYOUT === "dream-skin") {
+    if (!shellMain || !document.body || LAYOUT === "dream-skin") {
       chrome?.remove();
       return;
     }
@@ -716,17 +752,7 @@
     document.querySelectorAll(".nn-theme-suggestions").forEach((node) => node.classList.remove("nn-theme-suggestions"));
     document.querySelectorAll(".nn-theme-suggestions-slot").forEach((node) => node.classList.remove("nn-theme-suggestions-slot"));
     document.querySelectorAll(".nn-theme-home-utility").forEach((node) => node.classList.remove("nn-theme-home-utility"));
-    document.querySelectorAll("[data-nn-sidebar-item]").forEach((node) => node.removeAttribute("data-nn-sidebar-item"));
-    document.querySelectorAll("[data-nn-sidebar-section]").forEach((node) => node.removeAttribute("data-nn-sidebar-section"));
-    document.querySelectorAll(".nn-adventure-sidebar").forEach((node) => node.classList.remove("nn-adventure-sidebar"));
-    document.querySelectorAll("[data-nn-adventure-brand]").forEach((node) => node.removeAttribute("data-nn-adventure-brand"));
-    document.querySelectorAll("[data-nn-adventure-nav]").forEach((node) => {
-      node.removeAttribute("data-nn-adventure-nav");
-      node.removeAttribute("data-nn-adventure-icon");
-    });
-    document.querySelectorAll("[data-nn-adventure-thread]").forEach((node) => node.removeAttribute("data-nn-adventure-thread"));
-    document.querySelectorAll("[data-nn-adventure-section]").forEach((node) => node.removeAttribute("data-nn-adventure-section"));
-    clearPortalSidebar();
+    clearSidebar(document);
     document.getElementById(STYLE_ID)?.remove();
     document.getElementById(CHROME_ID)?.remove();
     state?.observer?.disconnect();
@@ -759,7 +785,7 @@
     if (scheduler.frame !== null || scheduler.timeout !== null) return;
     scheduler.frame = requestAnimationFrame(runScheduledEnsure);
   };
-  const layoutSelector = '[data-testid="home-icon"], [data-feature="game-source"], .thread-scroll-container';
+  const layoutSelector = '[data-testid="home-icon"], [data-feature="game-source"], [data-home-feed-composer], .thread-scroll-container, main[data-app-shell-main-surface]';
   const touchesLayout = (node) => node?.nodeType === Node.ELEMENT_NODE && (
     node.matches?.(layoutSelector) || node.querySelector?.(layoutSelector)
   );
@@ -782,7 +808,7 @@
     childList: true,
     subtree: true,
     attributes: true,
-    attributeFilter: ["class", "data-theme", "data-appearance", "data-color-mode", "style"],
+    attributeFilter: ["class", "data-theme", "data-appearance", "data-color-mode", "style", "hidden", "data-home-feed-composer"],
   });
   const timer = setInterval(ensure, 4000);
   const resizeHandler = scheduleEnsure;

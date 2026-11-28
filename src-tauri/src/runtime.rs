@@ -358,7 +358,7 @@ impl ThemeRuntime {
             );
             codex::stop(&installation, true).await?;
         }
-        let port = codex::select_available_port(preferred_port)?;
+        let port = self.select_launch_port(preferred_port).await?;
         self.progress(
             "launch",
             &locale::localize(
@@ -376,6 +376,14 @@ impl ThemeRuntime {
         self.start_watcher(port, payload).await;
         self.set_session(SessionState::Active, Some(port)).await?;
         self.emit_snapshot().await
+    }
+
+    async fn select_launch_port(&self, preferred_port: u16) -> Result<u16, String> {
+        let port = codex::select_available_port(preferred_port)?;
+        if port != preferred_port {
+            self.set_session(SessionState::Starting, Some(port)).await?;
+        }
+        Ok(port)
     }
 
     pub async fn pause_theme(&self) -> Result<AppSnapshot, String> {
@@ -480,9 +488,12 @@ impl ThemeRuntime {
                 .unwrap_or_else(|error| error.clone()),
         });
         let state = self.state.read().await.clone();
-        let endpoint = match state.port {
-            Some(port) => cdp::endpoint_ready(port).await,
-            None => false,
+        let endpoint = match (state.port, codex.as_ref()) {
+            (Some(port), Ok(installation)) => {
+                codex::listener_belongs_to_codex(port, installation)
+                    && cdp::endpoint_ready(port).await
+            }
+            _ => false,
         };
         checks.push(DiagnosticCheck {
             name: locale::localize("实时 CDP", "Live CDP"),
@@ -654,4 +665,33 @@ async fn wait_for_owned_endpoint(
         &format!("Codex 未能在 45 秒内提供已验证的回环 CDP 端口 {port}"),
         &format!("Codex did not provide a verified loopback CDP port {port} within 45 seconds"),
     ))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[tokio::test]
+    async fn failed_launch_records_the_selected_port_when_preferred_port_is_busy() {
+        let root = tempfile::tempdir().unwrap();
+        let paths = AppPaths::from_root(root.path().join("app-data")).unwrap();
+        let runtime = ThemeRuntime::new_for_test(paths.clone()).unwrap();
+        let occupied = (30_000..40_000)
+            .find_map(|port| std::net::TcpListener::bind(("127.0.0.1", port)).ok())
+            .unwrap();
+        let preferred = occupied.local_addr().unwrap().port();
+        runtime
+            .set_session(SessionState::Starting, Some(preferred))
+            .await
+            .unwrap();
+
+        let selected = runtime.select_launch_port(preferred).await.unwrap();
+        assert_ne!(selected, preferred);
+        assert_eq!(read_state(&paths).unwrap().port, Some(selected));
+        runtime.set_error("launch failed".into()).await;
+
+        let saved = read_state(&paths).unwrap();
+        assert_eq!(saved.session, SessionState::Error);
+        assert_eq!(saved.port, Some(selected));
+    }
 }

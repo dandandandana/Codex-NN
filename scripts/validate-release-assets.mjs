@@ -25,8 +25,8 @@ const EXPECTED_THEME_APPEARANCE = {
   "strawberry-starlight": "light"
 };
 const DREAM_SKIN_ENGINE_ASSETS = {
-  "dream-skin.css": "ec3c3bc5f6e10e20a3f2307796bd1e1350e80e5d23d37318ee5468833c95a6df",
-  "dream-skin-renderer-inject.js": "9adab4655c54740c2fcbbd5b2555aacdb659982b855706399b0f5367914511b3"
+  "dream-skin.css": "223f149ace10e0c5e6594e980d0fe8c3ec8377c327d19fb51cdf611972bc3f7a",
+  "dream-skin-renderer-inject.js": "8d1d402b5bc4ece4ef703000a2b5144835e38f2e7a74b563ecf1ad082d9faa9d"
 };
 const EXPECTED_THEME_LAYOUT = {
   "adventure-atlas": "adventureAtlas",

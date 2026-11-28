@@ -6,6 +6,15 @@ use std::{
 fn main() {
     generate_plugin_assets().expect("无法生成内置插件资源");
     tauri_build::build();
+    if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows")
+        && std::env::var("CARGO_CFG_TARGET_ENV").as_deref() == Ok("msvc")
+    {
+        // Make Tauri's generated resource.lib available to the library test harness.
+        println!(
+            "cargo:rustc-link-search=native={}",
+            std::env::var("OUT_DIR").unwrap()
+        );
+    }
 }
 
 struct PluginAssetBundle {

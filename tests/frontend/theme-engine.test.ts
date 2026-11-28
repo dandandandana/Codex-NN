@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { expectScopedComposerStyle, mountAttributeShell } from "./theme-surfaces.fixture";
 
 type ThemeEngineState = {
   ensure: () => void;
@@ -150,15 +151,129 @@ afterEach(() => {
 });
 
 describe("主题注入引擎", () => {
+  it("随缓存页面切换更新初音首页和侧栏，同时保留新版首页的原生布局", async () => {
+    document.body.innerHTML = `
+      <div id="cached" style="display:none">
+        <aside class="app-shell-left-panel" data-app-shell-left-panel-appearance><button>New task</button></aside>
+        <main data-app-shell-main-surface class="nn-theme-home-shell">
+          <section class="nn-theme-home"><div class="thread-scroll-container"></div></section>
+        </main>
+      </div>
+      <div id="current">
+        <aside class="app-shell-left-panel" data-app-shell-left-panel-appearance><button>New task</button></aside>
+        <main data-app-shell-main-surface>
+          <section role="main">
+            <span data-testid="home-icon"></span><div data-feature="game-source"></div>
+            <div data-home-feed-composer style="display:contents"><div data-composer-surface-variant><div data-codex-composer></div></div></div>
+          </section>
+        </main>
+      </div>`;
+    const cached = document.getElementById("cached")!;
+    const current = document.getElementById("current")!;
+    const page = document.documentElement.dataset;
+    const cachedButton = cached.querySelector("button")!;
+    const currentButton = current.querySelector("button")!;
+
+    Object.defineProperty(current.querySelector("[data-home-feed-composer]")!, "checkVisibility", { value: () => false });
+    install("mikuFuture");
+    expect(page.nnThemePage).toBe("home");
+    expect(document.querySelector(".nn-theme-home, .nn-theme-home-shell")).toBeNull();
+    expect(currentButton.dataset.nnSidebarItem).toBe("new-task");
+    expect(cachedButton.dataset.nnSidebarItem).toBeUndefined();
+
+    cached.style.display = "";
+    current.hidden = true;
+    await vi.waitFor(() => expect(page.nnThemePage).toBe("thread"));
+    expect(cachedButton.dataset.nnSidebarItem).toBe("new-task");
+    expect(currentButton.dataset.nnSidebarItem).toBeUndefined();
+
+    cached.hidden = true;
+    current.hidden = false;
+    await vi.waitFor(() => expect(page.nnThemePage).toBe("home"));
+    expect(document.querySelector(".nn-theme-home, .nn-theme-home-shell")).toBeNull();
+    expect(current.querySelector("[data-home-feed-composer] [data-codex-composer]")).not.toBeNull();
+    expect(currentButton.dataset.nnSidebarItem).toBe("new-task");
+    expect(cachedButton.dataset.nnSidebarItem).toBeUndefined();
+    window.__CODEX_NN_THEME_STATE__!.cleanup();
+    expect(page.nnThemePage).toBeUndefined();
+    expect(currentButton.dataset.nnSidebarItem).toBeUndefined();
+  });
+
+  it("将新版主题布局和输入区限制在应用主区域内", () => {
+    const { shell, overlay, route } = mountAttributeShell();
+    const layout = vi.spyOn(shell, "getBoundingClientRect");
+    install();
+    expect(layout).toHaveBeenCalled();
+    expect(document.documentElement.dataset.nnThemePage).toBe("thread");
+    route.querySelector(".thread-scroll-container")!.outerHTML = '<div data-feature="game-source"></div>';
+    window.__CODEX_NN_THEME_STATE__!.ensure();
+    expect(route.classList.contains("nn-theme-home")).toBe(true);
+    expect(shell.classList.contains("nn-theme-home-shell")).toBe(true);
+    expect(overlay.querySelector(".nn-theme-home")).toBeNull();
+    const style = document.createElement("style");
+    style.dataset.testThemeCss = "";
+    style.textContent = engineCss;
+    document.head.append(style);
+    expectScopedComposerStyle(style, shell, overlay);
+    window.__CODEX_NN_THEME_STATE__!.cleanup();
+    expect(shell.className).toBe("");
+    expect(shell.hasAttribute("data-app-shell-main-surface")).toBe(true);
+    expect(shell.querySelector("[data-composer-surface-variant] > [data-codex-composer]")).not.toBeNull();
+  });
+
+  it("初音宽图聊天页在主区域绘制壁纸，局部底色只覆盖回复和工具项", () => {
+    const { shell } = mountAttributeShell();
+    const scroller = shell.querySelector(".thread-scroll-container")!;
+    scroller.innerHTML = `
+      <div data-local-conversation-item-target-ids><div data-response-update-turn></div></div>
+      <div data-local-conversation-item-target-ids></div>`;
+    const [replyWrapper, tool] = scroller.children;
+    const reply = replyWrapper.firstElementChild!;
+    const otherPane = document.createElement("main");
+    otherPane.setAttribute("data-app-shell-main-surface", "");
+    document.body.append(otherPane);
+    install("mikuFuture");
+
+    const style = document.createElement("style");
+    style.dataset.testThemeCss = "";
+    // jsdom does not resolve custom properties inside layered background shorthands.
+    style.textContent = engineCss
+      .replaceAll("var(--nn-theme-art)", 'url("fixture-wallpaper.webp")')
+      .replaceAll("var(--nn-art-position)", "50% 0%");
+    document.head.append(style);
+    const page = document.documentElement.dataset;
+    const clear = "rgba(0, 0, 0, 0)";
+    for (const mode of ["ambient", "banner"]) {
+      page.nnTaskMode = mode;
+      expect(getComputedStyle(shell).backgroundImage).toContain("fixture-wallpaper.webp");
+      expect(getComputedStyle(otherPane).backgroundImage).not.toContain("fixture-wallpaper.webp");
+      expect(getComputedStyle(scroller).backgroundColor).toBe(clear);
+      expect(getComputedStyle(replyWrapper).backgroundColor).toBe(clear);
+      expect(getComputedStyle(reply).backgroundColor).toMatch(/^rgba\(250, 254, 255, 0\.\d+\)$/);
+      expect(getComputedStyle(tool).backgroundColor).toBe(getComputedStyle(reply).backgroundColor);
+    }
+    for (const [mode, route, layout, wide] of [
+      ["off", "thread", "miku-future", "true"],
+      ["ambient", "home", "miku-future", "true"],
+      ["ambient", "thread", "standard", "true"],
+      ["ambient", "thread", "miku-future", "false"],
+    ]) {
+      Object.assign(page, { nnTaskMode: mode, nnThemePage: route, nnThemeLayout: layout, nnArtWide: wide });
+      expect(getComputedStyle(shell).backgroundImage).not.toContain("fixture-wallpaper.webp");
+      expect(getComputedStyle(reply).backgroundColor).toBe(clear);
+      expect(getComputedStyle(tool).backgroundColor).toBe(clear);
+    }
+  });
+
   it("为宽屏聊天页提供整窗背景和分层可读性表面", () => {
     expect(engineCss).toContain('[data-nn-art-wide="true"]');
     expect(engineCss).toContain("background-image: var(--nn-theme-art) !important");
     expect(engineCss).toContain("--nn-task-sidebar");
     expect(engineCss).toContain("--nn-immersive-composer");
-    expect(engineCss).toContain(":has(main.main-surface:not(.nn-theme-home-shell)) .composer-surface-chrome");
+    expect(engineCss).toContain(":has(main:is(.main-surface, [data-app-shell-main-surface]):not(.nn-theme-home-shell)) :is(.composer-surface-chrome, :where(main[data-app-shell-main-surface]) [data-composer-surface-variant])");
     expect(engineCss).toContain('[data-nn-theme-layout="strawberry-starlight"][data-nn-art-wide="true"]');
-    expect(engineCss).toContain('[data-nn-theme-layout="azure-neon"] main.main-surface');
-    expect(engineCss).toContain('[data-nn-theme-layout="portal-dimension"] main.main-surface');
+    expect(engineCss).toContain('[data-nn-theme-layout="azure-neon"] main:is(.main-surface, [data-app-shell-main-surface])');
+    expect(engineCss).toContain('[data-nn-theme-layout="portal-dimension"] main:is(.main-surface, [data-app-shell-main-surface])');
     expect(engineCss).toContain(".nn-theme-portal-universes");
     expect(engineCss).toContain('button[class~="bg-token-bg-fog"]');
     expect(engineCss).toContain(':not([data-nn-theme-layout="dream-skin"])[data-nn-art-wide="true"]');

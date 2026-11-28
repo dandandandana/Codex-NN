@@ -13,7 +13,7 @@ use crate::{
     models::{ThemeManifest, VerificationReport},
 };
 
-const THEME_ENGINE_VERSION: &str = "0.5.0";
+const THEME_ENGINE_VERSION: &str = "0.5.4";
 const CSS: &str = include_str!("../resources/theme-engine/nn-theme.css");
 const RENDERER: &str = include_str!("../resources/theme-engine/renderer-inject.js");
 const DREAM_SKIN_ENGINE_VERSION: &str = "1.2.0";
@@ -463,15 +463,29 @@ async fn capture(session: &mut CdpSession, path: &Path) -> Result<(), String> {
     })
 }
 
-const PROBE_SCRIPT: &str = r#"(() => { const shell = !!document.querySelector('main.main-surface'); const sidebar = !!document.querySelector('aside.app-shell-left-panel'); const composer = !!document.querySelector('.composer-surface-chrome'); const main = !!document.querySelector('[role="main"]'); return { codex: shell && sidebar && (composer || main) }; })()"#;
+const PROBE_SCRIPT: &str = r#"(() => {
+  const visibleMatch = (scope, selector) => [...scope.querySelectorAll(selector)].find(node =>
+    node.checkVisibility?.({ visibilityProperty: true }) ?? node.getBoundingClientRect().width > 0);
+  const current = visibleMatch(document, 'main[data-app-shell-main-surface]');
+  if (current && location.protocol === 'app:' && location.hostname === '-' && location.pathname === '/index.html') {
+    const sidebar = document.querySelector('.app-shell-left-panel[data-app-shell-left-panel-appearance]');
+    const composer = visibleMatch(current, '[data-composer-surface-variant] [data-codex-composer]');
+    if (sidebar && composer) return { codex: true };
+  }
+  const shell = visibleMatch(document, 'main.main-surface');
+  const sidebar = document.querySelector('aside.app-shell-left-panel');
+  const content = shell && visibleMatch(shell, '.composer-surface-chrome, [role="main"]');
+  return { codex: !!(shell && sidebar && content) };
+})()"#;
 const REMOVE_SCRIPT: &str = r#"(() => { const state = window.__CODEX_NN_THEME_STATE__ || window.__CODEX_DREAM_SKIN_STATE__; if (state?.cleanup) return state.cleanup(); const root = document.documentElement; root?.classList.remove('codex-nn-theme', 'codex-dream-skin'); for (const name of ['data-nn-theme-shell', 'data-nn-theme-layout', 'data-nn-theme-page', 'data-nn-art-wide', 'data-nn-art-safe-area', 'data-nn-task-mode', 'data-nn-art-aspect', 'data-nn-art-ready', 'data-dream-shell', 'data-dream-art-wide', 'data-dream-art-safe', 'data-dream-task-mode', 'data-dream-art-safe-area', 'data-dream-art-task-mode', 'data-dream-art-aspect', 'data-dream-art-ready']) root?.removeAttribute(name); for (const name of ['--nn-theme-art', '--nn-art-focus-x', '--nn-art-focus-y', '--nn-art-position', '--dream-skin-art', '--dream-art-focus-x', '--dream-art-focus-y', '--dream-art-position']) root?.style.removeProperty(name); document.getElementById('codex-nn-theme-style')?.remove(); document.getElementById('codex-nn-theme-chrome')?.remove(); document.getElementById('codex-dream-skin-style')?.remove(); document.getElementById('codex-dream-skin-chrome')?.remove(); delete window.__CODEX_NN_THEME_STATE__; delete window.__CODEX_DREAM_SKIN_STATE__; return true; })()"#;
 const VERIFY_SCRIPT: &str = r#"(() => {
   const visible = node => {
-    if (!node) return false;
+    if (!node || node.checkVisibility?.({ visibilityProperty: true }) === false) return false;
     const rect = node.getBoundingClientRect();
     const style = getComputedStyle(node);
     return rect.width > 0 && rect.height > 0 && style.display !== 'none' && style.visibility !== 'hidden';
   };
+  const visibleMatch = (scope, selector) => [...scope.querySelectorAll(selector)].find(visible);
   const box = node => {
     if (!node) return null;
     const rect = node.getBoundingClientRect();
@@ -481,12 +495,14 @@ const VERIFY_SCRIPT: &str = r#"(() => {
   const state = window.__CODEX_NN_THEME_STATE__;
   const dreamEngine = state?.engine === 'dream-skin';
   const chrome = document.getElementById(dreamEngine ? 'codex-dream-skin-chrome' : 'codex-nn-theme-chrome');
-  const shellMain = document.querySelector('main.main-surface') || document.querySelector('main');
-  const home = document.querySelector(dreamEngine ? '.dream-skin-home' : '.nn-theme-home');
+  const shellMain = visibleMatch(document, 'main[data-app-shell-main-surface]') || visibleMatch(document, 'main.main-surface');
+  if (!shellMain) return { pass: false, message: 'Codex main surface not found' };
+  const home = shellMain.querySelector(dreamEngine ? '.dream-skin-home' : '.nn-theme-home');
   const layout = state?.layout || null;
-  const thread = shellMain?.querySelector('.thread-scroll-container') || null;
-  const gameSource = shellMain?.querySelector('[data-feature="game-source"]') || null;
-  const actualPage = gameSource && !thread ? 'home' : 'thread';
+  const thread = visibleMatch(shellMain, '.thread-scroll-container');
+  const gameSource = shellMain.querySelector('[data-feature="game-source"]');
+  const nativeFeedHome = !dreamEngine && !thread && !!visibleMatch(shellMain, '[data-home-feed-composer] [data-codex-composer]');
+  const actualPage = nativeFeedHome || (gameSource && !thread) ? 'home' : 'thread';
   const composerRequired = actualPage === 'home' || !!thread;
   const page = dreamEngine ? actualPage : root.dataset.nnThemePage || null;
   const suggestions = home?.querySelector('.group\\/home-suggestions') || null;
@@ -494,12 +510,20 @@ const VERIFY_SCRIPT: &str = r#"(() => {
   const artWide = root.getAttribute(dreamEngine ? 'data-dream-art-wide' : 'data-nn-art-wide') === 'true';
   const taskMode = root.getAttribute(dreamEngine ? 'data-dream-task-mode' : 'data-nn-task-mode');
   const immersiveExpected = actualPage === 'thread' && (taskMode === 'ambient' || taskMode === 'banner');
-  const immersiveHomeExpected = dreamEngine && actualPage === 'home' && artWide;
-  const wallpaperBackground = !(immersiveExpected || immersiveHomeExpected) ? 'none' : dreamEngine
-    ? getComputedStyle(document.body).backgroundImage
-    : artWide
+  const modernThread = !!thread && shellMain.hasAttribute('data-app-shell-main-surface');
+  const mainWallpaperExpected = !dreamEngine && layout === 'miku-future' && artWide &&
+    (nativeFeedHome || (modernThread && immersiveExpected));
+  const immersiveHomeExpected = actualPage === 'home' && artWide && (dreamEngine || mainWallpaperExpected);
+  let wallpaperPresent = true;
+  if (mainWallpaperExpected) {
+    wallpaperPresent = !!state?.artUrl?.startsWith('blob:') &&
+      getComputedStyle(shellMain).backgroundImage.includes(`url("${state.artUrl}")`);
+  } else if (immersiveExpected || immersiveHomeExpected) {
+    const background = dreamEngine || artWide
       ? getComputedStyle(document.body).backgroundImage
       : getComputedStyle(shellMain, '::before').backgroundImage;
+    wallpaperPresent = background.includes('blob:');
+  }
   const result = {
     installed: document.documentElement.classList.contains(dreamEngine ? 'codex-dream-skin' : 'codex-nn-theme'),
     version: state?.version || null,
@@ -510,18 +534,18 @@ const VERIFY_SCRIPT: &str = r#"(() => {
     stylePresent: !!document.getElementById(dreamEngine ? 'codex-dream-skin-style' : 'codex-nn-theme-style'),
     chromePresent: !!chrome,
     pointerEvents: chrome ? getComputedStyle(chrome).pointerEvents : null,
-    sidebar: visible(document.querySelector('aside.app-shell-left-panel')),
-    composer: visible(document.querySelector('.composer-surface-chrome')),
+    sidebar: !!visibleMatch(document, 'aside.app-shell-left-panel, .app-shell-left-panel[data-app-shell-left-panel-appearance]'),
+    composer: !!visibleMatch(shellMain, '.composer-surface-chrome, [data-composer-surface-variant]'),
     composerRequired,
     page,
     actualPage,
     pageStateMatches: page === actualPage,
     homePresent: actualPage === 'home',
-    nativeHome: actualPage === 'home' && layout === 'dream-skin',
+    nativeHome: nativeFeedHome || (actualPage === 'home' && layout === 'dream-skin'),
     artWide,
     taskMode,
-    immersiveTask: !immersiveExpected || (wallpaperBackground !== 'none' && wallpaperBackground.includes('blob:')),
-    immersiveHome: !immersiveHomeExpected || (wallpaperBackground !== 'none' && wallpaperBackground.includes('blob:')),
+    immersiveTask: !immersiveExpected || wallpaperPresent,
+    immersiveHome: !immersiveHomeExpected || wallpaperPresent,
     hero: box(home?.firstElementChild?.firstElementChild?.firstElementChild),
     cards,
     overflowX: document.documentElement.scrollWidth > document.documentElement.clientWidth,
@@ -532,7 +556,7 @@ const VERIFY_SCRIPT: &str = r#"(() => {
       ? (!!home && !!shellMain?.classList.contains('dream-skin-home-shell'))
       : (!home && !shellMain?.classList.contains('dream-skin-home-shell')))
     : (!shellMain?.classList.contains('nn-theme-home-shell') && !home));
-  const composedLayoutPass = nativeLayout || (actualPage === 'home'
+  const composedLayoutPass = nativeLayout || (actualPage === 'home' && !nativeFeedHome
     ? (!!home && !!shellMain?.classList.contains('nn-theme-home-shell') && !!chrome?.classList.contains('nn-theme-home-shell'))
     : (!home && !shellMain?.classList.contains('nn-theme-home-shell') && !chrome?.classList.contains('nn-theme-home-shell')));
   const composedHomePass = !result.homePresent || result.nativeHome || (!!result.hero && (!suggestions || (cards.length >= 2 && cards.length <= 4)));

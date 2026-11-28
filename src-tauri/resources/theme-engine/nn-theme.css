@@ -84,7 +84,7 @@ html.codex-nn-theme:not([data-nn-theme-layout="dream-skin"]) aside.app-shell-lef
   box-shadow: 0 4px 18px rgba(0, 0, 0, .24), inset 3px 0 var(--ds-green) !important;
 }
 
-html.codex-nn-theme:not([data-nn-theme-layout="dream-skin"]) main.main-surface {
+html.codex-nn-theme:not([data-nn-theme-layout="dream-skin"]) main:is(.main-surface, [data-app-shell-main-surface]) {
   background:
     radial-gradient(circle at 88% 8%, rgba(100, 42, 140, .24), transparent 30%),
     radial-gradient(circle at 18% 0%, rgba(54, 215, 232, .10), transparent 28%),
@@ -98,26 +98,26 @@ html.codex-nn-theme:not([data-nn-theme-layout="dream-skin"]) main.main-surface {
 }
 
 /* 任务页先提供主题渐变回退；文件末尾的自适应规则会按图片比例和 taskMode 覆盖。 */
-html.codex-nn-theme:not([data-nn-theme-layout="dream-skin"]) main.main-surface:not(.nn-theme-home-shell) {
+html.codex-nn-theme:not([data-nn-theme-layout="dream-skin"]) main:is(.main-surface, [data-app-shell-main-surface]):not(.nn-theme-home-shell) {
   background:
     radial-gradient(circle at 78% 8%, color-mix(in srgb, var(--ds-purple) 24%, transparent), transparent 31%),
     radial-gradient(circle at 22% 12%, color-mix(in srgb, var(--ds-cyan) 10%, transparent), transparent 28%),
     linear-gradient(180deg, var(--ds-panel) 0%, var(--ds-bg) 100%) !important;
 }
 
-html.codex-nn-theme:not([data-nn-theme-layout="dream-skin"]) main.main-surface:not(.nn-theme-home-shell) [role="main"] {
+html.codex-nn-theme:not([data-nn-theme-layout="dream-skin"]) main:is(.main-surface, [data-app-shell-main-surface]):not(.nn-theme-home-shell) [role="main"] {
   background: linear-gradient(90deg, rgba(5, 13, 19, .24), rgba(5, 13, 19, .04)) !important;
   text-shadow: 0 1px 10px rgba(0, 0, 0, .32);
 }
 
-html.codex-nn-theme:not([data-nn-theme-layout="dream-skin"]) main.main-surface:not(.nn-theme-home-shell) article {
+html.codex-nn-theme:not([data-nn-theme-layout="dream-skin"]) main:is(.main-surface, [data-app-shell-main-surface]):not(.nn-theme-home-shell) article {
   border: 1px solid rgba(54, 215, 232, .10);
   background: rgba(7, 20, 27, .34);
   box-shadow: 0 10px 28px rgba(0, 0, 0, .12);
   backdrop-filter: blur(8px) saturate(112%);
 }
 
-html.codex-nn-theme:not([data-nn-theme-layout="dream-skin"]) main.main-surface > header.app-header-tint {
+html.codex-nn-theme:not([data-nn-theme-layout="dream-skin"]) main:is(.main-surface, [data-app-shell-main-surface]) > header.app-header-tint {
   background: linear-gradient(90deg, rgba(8, 21, 27, .98), rgba(10, 35, 37, .94), rgba(31, 18, 46, .94)) !important;
   border-bottom: 1px solid rgba(124, 255, 70, .14) !important;
   backdrop-filter: none !important;
@@ -398,7 +398,7 @@ html.codex-nn-theme .nn-theme-home {
 .nn-theme-home .group\/home-suggestions button > span:first-child { justify-content: center !important; }
 .nn-theme-home .group\/home-suggestions button > span:last-child { align-items: center !important; text-align: center !important; }
 
-html.codex-nn-theme:not([data-nn-theme-layout="dream-skin"]) .composer-surface-chrome {
+html.codex-nn-theme:not([data-nn-theme-layout="dream-skin"]) :is(.composer-surface-chrome, :where(main[data-app-shell-main-surface]) [data-composer-surface-variant]) {
   border: 1px solid rgba(124, 255, 70, .32) !important;
   border-radius: 23px !important;
   background:
@@ -409,7 +409,7 @@ html.codex-nn-theme:not([data-nn-theme-layout="dream-skin"]) .composer-surface-c
   overflow: visible !important;
 }
 
-html.codex-nn-theme:not([data-nn-theme-layout="dream-skin"]) .composer-surface-chrome::before {
+html.codex-nn-theme:not([data-nn-theme-layout="dream-skin"]) :is(.composer-surface-chrome, :where(main[data-app-shell-main-surface]) [data-composer-surface-variant])::before {
   content: "◉";
   position: absolute;
   left: -13px;
@@ -576,7 +576,7 @@ html.codex-nn-theme[data-nn-theme-shell="light"]:not([data-nn-theme-layout="drea
   color: #1f1a1b !important;
 }
 
-html.codex-nn-theme[data-nn-theme-shell="light"]:not([data-nn-theme-layout="dream-skin"]) main.main-surface {
+html.codex-nn-theme[data-nn-theme-shell="light"]:not([data-nn-theme-layout="dream-skin"]) main:is(.main-surface, [data-app-shell-main-surface]) {
   background:
     radial-gradient(circle at 88% 8%, color-mix(in srgb, var(--ds-green) 10%, transparent), transparent 32%),
     radial-gradient(circle at 18% 0%, color-mix(in srgb, var(--ds-cyan) 7%, transparent), transparent 28%),
@@ -585,26 +585,26 @@ html.codex-nn-theme[data-nn-theme-shell="light"]:not([data-nn-theme-layout="drea
   box-shadow: inset 0 1px rgba(255, 255, 255, .85) !important;
 }
 
-html.codex-nn-theme[data-nn-theme-shell="light"]:not([data-nn-theme-layout="dream-skin"]) main.main-surface:not(.nn-theme-home-shell) {
+html.codex-nn-theme[data-nn-theme-shell="light"]:not([data-nn-theme-layout="dream-skin"]) main:is(.main-surface, [data-app-shell-main-surface]):not(.nn-theme-home-shell) {
   background:
     radial-gradient(circle at 84% 10%, color-mix(in srgb, var(--ds-green) 13%, transparent), transparent 30%),
     radial-gradient(circle at 20% 0%, color-mix(in srgb, var(--ds-cyan) 9%, transparent), transparent 27%),
     linear-gradient(180deg, #fcfafb 0%, #f4eef1 100%) !important;
 }
 
-html.codex-nn-theme[data-nn-theme-shell="light"]:not([data-nn-theme-layout="dream-skin"]) main.main-surface:not(.nn-theme-home-shell) [role="main"] {
+html.codex-nn-theme[data-nn-theme-shell="light"]:not([data-nn-theme-layout="dream-skin"]) main:is(.main-surface, [data-app-shell-main-surface]):not(.nn-theme-home-shell) [role="main"] {
   background: transparent !important;
   text-shadow: none !important;
 }
 
-html.codex-nn-theme[data-nn-theme-shell="light"]:not([data-nn-theme-layout="dream-skin"]) main.main-surface:not(.nn-theme-home-shell) article {
+html.codex-nn-theme[data-nn-theme-shell="light"]:not([data-nn-theme-layout="dream-skin"]) main:is(.main-surface, [data-app-shell-main-surface]):not(.nn-theme-home-shell) article {
   border: 1px solid rgba(40, 30, 32, .06);
   background: rgba(255, 255, 255, .86);
   box-shadow: 0 8px 20px rgba(40, 20, 24, .05);
   backdrop-filter: blur(10px) saturate(108%);
 }
 
-html.codex-nn-theme[data-nn-theme-shell="light"]:not([data-nn-theme-layout="dream-skin"]) main.main-surface > header.app-header-tint {
+html.codex-nn-theme[data-nn-theme-shell="light"]:not([data-nn-theme-layout="dream-skin"]) main:is(.main-surface, [data-app-shell-main-surface]) > header.app-header-tint {
   background: rgba(255, 255, 255, .88) !important;
   border-bottom: 1px solid rgba(40, 30, 32, .06) !important;
   backdrop-filter: blur(12px) !important;
@@ -659,14 +659,14 @@ html.codex-nn-theme[data-nn-theme-shell="light"]:not([data-nn-theme-layout="drea
   background: linear-gradient(145deg, #f07a86, #e25563) !important;
 }
 
-html.codex-nn-theme[data-nn-theme-shell="light"]:not([data-nn-theme-layout="dream-skin"]) .composer-surface-chrome {
+html.codex-nn-theme[data-nn-theme-shell="light"]:not([data-nn-theme-layout="dream-skin"]) :is(.composer-surface-chrome, :where(main[data-app-shell-main-surface]) [data-composer-surface-variant]) {
   border: 1px solid rgba(40, 30, 32, .08) !important;
   background: rgba(255, 255, 255, .94) !important;
   box-shadow: 0 10px 28px rgba(40, 20, 24, .07) !important;
   backdrop-filter: blur(14px) saturate(110%) !important;
 }
 
-html.codex-nn-theme[data-nn-theme-shell="light"]:not([data-nn-theme-layout="dream-skin"]) .composer-surface-chrome::before {
+html.codex-nn-theme[data-nn-theme-shell="light"]:not([data-nn-theme-layout="dream-skin"]) :is(.composer-surface-chrome, :where(main[data-app-shell-main-surface]) [data-composer-surface-variant])::before {
   background: linear-gradient(180deg, #f07a86, #e25563) !important;
 }
 
@@ -792,7 +792,7 @@ html.codex-nn-theme[data-nn-theme-layout="dream-skin"] aside.app-shell-left-pane
   transform: none !important;
 }
 
-html.codex-nn-theme[data-nn-theme-layout="dream-skin"] main.main-surface {
+html.codex-nn-theme[data-nn-theme-layout="dream-skin"] main:is(.main-surface, [data-app-shell-main-surface]) {
   background: linear-gradient(
     90deg,
     color-mix(in srgb, var(--ds-panel) var(--nn-dream-main-edge-mix), transparent),
@@ -803,7 +803,7 @@ html.codex-nn-theme[data-nn-theme-layout="dream-skin"] main.main-surface {
   box-shadow: none !important;
 }
 
-html.codex-nn-theme[data-nn-theme-layout="dream-skin"] main.main-surface > header.app-header-tint {
+html.codex-nn-theme[data-nn-theme-layout="dream-skin"] main:is(.main-surface, [data-app-shell-main-surface]) > header.app-header-tint {
   color: var(--ds-text) !important;
   background: color-mix(in srgb, var(--ds-panel) var(--nn-dream-control-mix), transparent) !important;
   border-bottom: 1px solid var(--nn-dream-line) !important;
@@ -815,12 +815,12 @@ html.codex-nn-theme[data-nn-theme-layout="dream-skin"]:is(
   [data-nn-theme-page="home"],
   [data-nn-theme-page="thread"][data-nn-task-mode="ambient"],
   [data-nn-theme-page="thread"][data-nn-task-mode="banner"]
-) main.main-surface [role="main"],
+) main:is(.main-surface, [data-app-shell-main-surface]) [role="main"],
 html.codex-nn-theme[data-nn-theme-layout="dream-skin"]:is(
   [data-nn-theme-page="home"],
   [data-nn-theme-page="thread"][data-nn-task-mode="ambient"],
   [data-nn-theme-page="thread"][data-nn-task-mode="banner"]
-) main.main-surface .app-shell-main-content-frame {
+) main:is(.main-surface, [data-app-shell-main-surface]) .app-shell-main-content-frame {
   background: transparent !important;
   text-shadow: none !important;
 }
@@ -829,13 +829,13 @@ html.codex-nn-theme[data-nn-theme-layout="dream-skin"]:is(
   [data-nn-theme-page="home"],
   [data-nn-theme-page="thread"][data-nn-task-mode="ambient"],
   [data-nn-theme-page="thread"][data-nn-task-mode="banner"]
-) main.main-surface
+) main:is(.main-surface, [data-app-shell-main-surface])
   [class~="bg-token-main-surface-primary"][class~="absolute"]:not([role="dialog"]),
 html.codex-nn-theme[data-nn-theme-layout="dream-skin"]:is(
   [data-nn-theme-page="home"],
   [data-nn-theme-page="thread"][data-nn-task-mode="ambient"],
   [data-nn-theme-page="thread"][data-nn-task-mode="banner"]
-) main.main-surface
+) main:is(.main-surface, [data-app-shell-main-surface])
   [class~="bg-token-main-surface-primary"][class~="h-full"]:not([role="dialog"]) {
   background: transparent !important;
 }
@@ -844,25 +844,25 @@ html.codex-nn-theme[data-nn-theme-layout="dream-skin"]:is(
   [data-nn-theme-page="home"],
   [data-nn-theme-page="thread"][data-nn-task-mode="ambient"],
   [data-nn-theme-page="thread"][data-nn-task-mode="banner"]
-) main.main-surface .app-shell-main-content-top-fade,
+) main:is(.main-surface, [data-app-shell-main-surface]) .app-shell-main-content-top-fade,
 html.codex-nn-theme[data-nn-theme-layout="dream-skin"]:is(
   [data-nn-theme-page="home"],
   [data-nn-theme-page="thread"][data-nn-task-mode="ambient"],
   [data-nn-theme-page="thread"][data-nn-task-mode="banner"]
-) main.main-surface
+) main:is(.main-surface, [data-app-shell-main-surface])
   .thread-scroll-container .bg-gradient-to-t.from-token-main-surface-primary {
   background: transparent !important;
 }
 
 html.codex-nn-theme[data-nn-theme-layout="dream-skin"][data-nn-theme-page="thread"]
-  main.main-surface article {
+  main:is(.main-surface, [data-app-shell-main-surface]) article {
   border-color: var(--nn-dream-line) !important;
   background: color-mix(in srgb, var(--ds-panel) var(--nn-dream-article-mix), transparent) !important;
   box-shadow: none !important;
   backdrop-filter: blur(8px) saturate(108%) !important;
 }
 
-html.codex-nn-theme[data-nn-theme-layout="dream-skin"] .composer-surface-chrome {
+html.codex-nn-theme[data-nn-theme-layout="dream-skin"] :is(.composer-surface-chrome, :where(main[data-app-shell-main-surface]) [data-composer-surface-variant]) {
   color: var(--ds-text) !important;
   border-color: var(--nn-dream-line) !important;
   background: color-mix(in srgb, var(--ds-panel) var(--nn-dream-control-mix), transparent) !important;
@@ -870,17 +870,17 @@ html.codex-nn-theme[data-nn-theme-layout="dream-skin"] .composer-surface-chrome 
   backdrop-filter: blur(18px) saturate(116%) !important;
 }
 
-html.codex-nn-theme[data-nn-theme-layout="dream-skin"] .composer-surface-chrome::before {
+html.codex-nn-theme[data-nn-theme-layout="dream-skin"] :is(.composer-surface-chrome, :where(main[data-app-shell-main-surface]) [data-composer-surface-variant])::before {
   content: none !important;
 }
 
 html.codex-nn-theme[data-nn-theme-layout="dream-skin"][data-nn-theme-page="home"]
-  main.main-surface .nn-theme-suggestions {
+  main:is(.main-surface, [data-app-shell-main-surface]) .nn-theme-suggestions {
   z-index: 3 !important;
 }
 
 html.codex-nn-theme[data-nn-theme-layout="dream-skin"][data-nn-theme-page="home"]
-  main.main-surface .nn-theme-suggestions button {
+  main:is(.main-surface, [data-app-shell-main-surface]) .nn-theme-suggestions button {
   border: 1px solid var(--nn-dream-line) !important;
   border-radius: 18px !important;
   color: var(--ds-text) !important;
@@ -892,19 +892,19 @@ html.codex-nn-theme[data-nn-theme-layout="dream-skin"][data-nn-theme-page="home"
 }
 
 html.codex-nn-theme[data-nn-theme-layout="dream-skin"][data-nn-theme-page="home"]
-  main.main-surface .nn-theme-suggestions button:hover {
+  main:is(.main-surface, [data-app-shell-main-surface]) .nn-theme-suggestions button:hover {
   border-color: color-mix(in srgb, var(--ds-green) 56%, transparent) !important;
   box-shadow: 0 13px 28px color-mix(in srgb, var(--ds-text) 14%, transparent) !important;
   transform: translateY(-3px) !important;
 }
 
 html.codex-nn-theme[data-nn-theme-layout="dream-skin"][data-nn-theme-page="home"]
-  main.main-surface .nn-theme-suggestions button span {
+  main:is(.main-surface, [data-app-shell-main-surface]) .nn-theme-suggestions button span {
   color: var(--ds-text) !important;
 }
 
 html.codex-nn-theme[data-nn-theme-layout="dream-skin"][data-nn-theme-page="home"]
-  main.main-surface .nn-theme-suggestions button > span:first-child > span:has(> svg) {
+  main:is(.main-surface, [data-app-shell-main-surface]) .nn-theme-suggestions button > span:first-child > span:has(> svg) {
   border: 1px solid color-mix(in srgb, var(--ds-green) 34%, transparent) !important;
   border-radius: 50% !important;
   color: var(--ds-green) !important;
@@ -913,7 +913,7 @@ html.codex-nn-theme[data-nn-theme-layout="dream-skin"][data-nn-theme-page="home"
 }
 
 html.codex-nn-theme[data-nn-theme-layout="dream-skin"][data-nn-theme-page="home"]
-  main.main-surface .nn-theme-suggestions button svg {
+  main:is(.main-surface, [data-app-shell-main-surface]) .nn-theme-suggestions button svg {
   color: var(--ds-green) !important;
 }
 
@@ -930,7 +930,7 @@ html.codex-nn-theme:is(
   [data-nn-theme-layout="strawberry-starlight"],
   [data-nn-theme-layout="azure-neon"],
   [data-nn-theme-layout="portal-dimension"]
-) main.main-surface [class~="bg-gradient-to-b"][class*="from-token-main-surface-primary"] {
+) main:is(.main-surface, [data-app-shell-main-surface]) [class~="bg-gradient-to-b"][class*="from-token-main-surface-primary"] {
   background-image: linear-gradient(to bottom, var(--nn-theme-surface-fade) 0%, transparent 100%) !important;
 }
 
@@ -938,7 +938,7 @@ html.codex-nn-theme:is(
   [data-nn-theme-layout="strawberry-starlight"],
   [data-nn-theme-layout="azure-neon"],
   [data-nn-theme-layout="portal-dimension"]
-) main.main-surface [class~="bg-gradient-to-t"][class*="from-token-main-surface-primary"] {
+) main:is(.main-surface, [data-app-shell-main-surface]) [class~="bg-gradient-to-t"][class*="from-token-main-surface-primary"] {
   background-image: linear-gradient(
     to top,
     var(--nn-theme-surface-fade) 0%,
@@ -976,7 +976,7 @@ html.codex-nn-theme:is(
   [data-nn-theme-layout="strawberry-starlight"],
   [data-nn-theme-layout="azure-neon"],
   [data-nn-theme-layout="portal-dimension"]
-) main.main-surface:not(.nn-theme-home-shell) article {
+) main:is(.main-surface, [data-app-shell-main-surface]):not(.nn-theme-home-shell) article {
   border: 0 !important;
   background: transparent !important;
   box-shadow: none !important;
@@ -1040,8 +1040,8 @@ html.codex-nn-theme[data-nn-theme-layout="strawberry-starlight"] aside.app-shell
   box-shadow: 0 5px 18px rgba(110, 24, 63, .10), inset 3px 0 #ff6fae !important;
 }
 
-html.codex-nn-theme[data-nn-theme-layout="strawberry-starlight"] main.main-surface,
-html.codex-nn-theme[data-nn-theme-layout="strawberry-starlight"] main.main-surface:not(.nn-theme-home-shell) {
+html.codex-nn-theme[data-nn-theme-layout="strawberry-starlight"] main:is(.main-surface, [data-app-shell-main-surface]),
+html.codex-nn-theme[data-nn-theme-layout="strawberry-starlight"] main:is(.main-surface, [data-app-shell-main-surface]):not(.nn-theme-home-shell) {
   background:
     radial-gradient(circle at 82% 8%, rgba(255, 111, 174, .12), transparent 30%),
     radial-gradient(circle at 18% 0%, rgba(201, 139, 255, .09), transparent 28%),
@@ -1053,7 +1053,7 @@ html.codex-nn-theme[data-nn-theme-layout="strawberry-starlight"] main.main-surfa
   box-shadow: inset 0 1px rgba(255, 255, 255, .95), -8px 0 30px rgba(110, 24, 63, .08) !important;
 }
 
-html.codex-nn-theme[data-nn-theme-layout="strawberry-starlight"] main.main-surface > header.app-header-tint {
+html.codex-nn-theme[data-nn-theme-layout="strawberry-starlight"] main:is(.main-surface, [data-app-shell-main-surface]) > header.app-header-tint {
   background: linear-gradient(90deg, rgba(255, 249, 252, .96), rgba(255, 225, 240, .90), rgba(225, 205, 255, .84)) !important;
   border-bottom: 1px solid rgba(255, 111, 174, .26) !important;
   backdrop-filter: none !important;
@@ -1130,7 +1130,7 @@ html.codex-nn-theme[data-nn-theme-layout="strawberry-starlight"] .nn-theme-home 
   color: white !important;
 }
 
-html.codex-nn-theme[data-nn-theme-layout="strawberry-starlight"] .composer-surface-chrome {
+html.codex-nn-theme[data-nn-theme-layout="strawberry-starlight"] :is(.composer-surface-chrome, :where(main[data-app-shell-main-surface]) [data-composer-surface-variant]) {
   border: 2px solid rgba(255, 111, 174, .38) !important;
   border-radius: 25px !important;
   background:
@@ -1140,7 +1140,7 @@ html.codex-nn-theme[data-nn-theme-layout="strawberry-starlight"] .composer-surfa
   backdrop-filter: none !important;
 }
 
-html.codex-nn-theme[data-nn-theme-layout="strawberry-starlight"] .composer-surface-chrome::before {
+html.codex-nn-theme[data-nn-theme-layout="strawberry-starlight"] :is(.composer-surface-chrome, :where(main[data-app-shell-main-surface]) [data-composer-surface-variant])::before {
   content: "♡" !important;
   color: white !important;
   border: 1px solid rgba(255, 213, 233, .78) !important;
@@ -1280,8 +1280,8 @@ html.codex-nn-theme[data-nn-theme-layout="azure-neon"] aside.app-shell-left-pane
   box-shadow: 0 5px 20px rgba(0, 0, 0, .28), inset 3px 0 #32d6ff !important;
 }
 
-html.codex-nn-theme[data-nn-theme-layout="azure-neon"] main.main-surface,
-html.codex-nn-theme[data-nn-theme-layout="azure-neon"] main.main-surface:not(.nn-theme-home-shell) {
+html.codex-nn-theme[data-nn-theme-layout="azure-neon"] main:is(.main-surface, [data-app-shell-main-surface]),
+html.codex-nn-theme[data-nn-theme-layout="azure-neon"] main:is(.main-surface, [data-app-shell-main-surface]):not(.nn-theme-home-shell) {
   background:
     radial-gradient(circle at 86% 8%, rgba(50, 214, 255, .10), transparent 31%),
     radial-gradient(circle at 16% 0%, rgba(106, 141, 255, .06), transparent 29%),
@@ -1293,13 +1293,13 @@ html.codex-nn-theme[data-nn-theme-layout="azure-neon"] main.main-surface:not(.nn
   box-shadow: inset 0 1px rgba(255, 255, 255, .04), -10px 0 36px rgba(0, 0, 0, .28) !important;
 }
 
-html.codex-nn-theme[data-nn-theme-layout="azure-neon"] main.main-surface > header.app-header-tint {
+html.codex-nn-theme[data-nn-theme-layout="azure-neon"] main:is(.main-surface, [data-app-shell-main-surface]) > header.app-header-tint {
   background: linear-gradient(90deg, rgba(3, 11, 25, .98), rgba(5, 24, 45, .96), rgba(10, 28, 60, .94)) !important;
   border-bottom: 1px solid rgba(50, 214, 255, .20) !important;
   backdrop-filter: none !important;
 }
 
-html.codex-nn-theme[data-nn-theme-layout="azure-neon"] main.main-surface > header.app-header-tint * {
+html.codex-nn-theme[data-nn-theme-layout="azure-neon"] main:is(.main-surface, [data-app-shell-main-surface]) > header.app-header-tint * {
   color: #dcefff !important;
 }
 
@@ -1378,7 +1378,7 @@ html.codex-nn-theme[data-nn-theme-layout="azure-neon"] .nn-theme-home .group\/ho
   color: #bdfcff !important;
 }
 
-html.codex-nn-theme[data-nn-theme-layout="azure-neon"] .composer-surface-chrome {
+html.codex-nn-theme[data-nn-theme-layout="azure-neon"] :is(.composer-surface-chrome, :where(main[data-app-shell-main-surface]) [data-composer-surface-variant]) {
   border: 1px solid rgba(50, 214, 255, .34) !important;
   border-radius: 21px !important;
   background:
@@ -1388,7 +1388,7 @@ html.codex-nn-theme[data-nn-theme-layout="azure-neon"] .composer-surface-chrome 
   backdrop-filter: none !important;
 }
 
-html.codex-nn-theme[data-nn-theme-layout="azure-neon"] .composer-surface-chrome::before {
+html.codex-nn-theme[data-nn-theme-layout="azure-neon"] :is(.composer-surface-chrome, :where(main[data-app-shell-main-surface]) [data-composer-surface-variant])::before {
   content: "✦" !important;
   color: #bdfcff !important;
   border: 1px solid rgba(105, 246, 229, .42) !important;
@@ -1425,31 +1425,31 @@ html.codex-nn-theme[data-nn-theme-layout="azure-neon"] .ProseMirror p.is-editor-
   color: #6f9bad !important;
 }
 
-html.codex-nn-theme[data-nn-theme-layout="azure-neon"] main.main-surface:not(.nn-theme-home-shell)
+html.codex-nn-theme[data-nn-theme-layout="azure-neon"] main:is(.main-surface, [data-app-shell-main-surface]):not(.nn-theme-home-shell)
   [class*="_markdownContent_"] :is(p, li, h1, h2, h3, h4, strong, em, blockquote),
-html.codex-nn-theme[data-nn-theme-layout="azure-neon"] main.main-surface:not(.nn-theme-home-shell)
+html.codex-nn-theme[data-nn-theme-layout="azure-neon"] main:is(.main-surface, [data-app-shell-main-surface]):not(.nn-theme-home-shell)
   :is(p, li, h1, h2, h3, h4, strong, em, blockquote)[class*="_markdownText_"] {
   color: #dcefff !important;
 }
 
-html.codex-nn-theme[data-nn-theme-layout="azure-neon"] main.main-surface:not(.nn-theme-home-shell)
+html.codex-nn-theme[data-nn-theme-layout="azure-neon"] main:is(.main-surface, [data-app-shell-main-surface]):not(.nn-theme-home-shell)
   [class*="_markdownContent_"] code {
   color: #69f6e5 !important;
 }
 
-html.codex-nn-theme[data-nn-theme-layout="azure-neon"] main.main-surface:not(.nn-theme-home-shell)
+html.codex-nn-theme[data-nn-theme-layout="azure-neon"] main:is(.main-surface, [data-app-shell-main-surface]):not(.nn-theme-home-shell)
   [class*="_markdownContent_"] [class~="text-token-description-foreground"],
-html.codex-nn-theme[data-nn-theme-layout="azure-neon"] main.main-surface:not(.nn-theme-home-shell)
+html.codex-nn-theme[data-nn-theme-layout="azure-neon"] main:is(.main-surface, [data-app-shell-main-surface]):not(.nn-theme-home-shell)
   [class*="_markdownContent_"] [class~="text-token-description-foreground"] * {
   color: #8eb5ca !important;
 }
 
-html.codex-nn-theme[data-nn-theme-layout="azure-neon"] main.main-surface:not(.nn-theme-home-shell)
+html.codex-nn-theme[data-nn-theme-layout="azure-neon"] main:is(.main-surface, [data-app-shell-main-surface]):not(.nn-theme-home-shell)
   [class*="_markdownContent_"] a {
   color: #32d6ff !important;
 }
 
-html.codex-nn-theme[data-nn-theme-layout="azure-neon"] main.main-surface:not(.nn-theme-home-shell)
+html.codex-nn-theme[data-nn-theme-layout="azure-neon"] main:is(.main-surface, [data-app-shell-main-surface]):not(.nn-theme-home-shell)
   [class*="_markdownContent_"] :is(ul, ol) ::marker {
   color: #32d6ff !important;
 }
@@ -1539,21 +1539,21 @@ html.codex-nn-theme[data-nn-theme-layout="azure-neon"] .nn-theme-home .group\/ho
   color: #bdfcff !important;
 }
 
-html.codex-nn-theme[data-nn-theme-layout="azure-neon"] .composer-surface-chrome,
-html.codex-nn-theme[data-nn-theme-layout="azure-neon"] .composer-surface-chrome button,
-html.codex-nn-theme[data-nn-theme-layout="azure-neon"] .composer-surface-chrome span,
-html.codex-nn-theme[data-nn-theme-layout="azure-neon"] .composer-surface-chrome div {
+html.codex-nn-theme[data-nn-theme-layout="azure-neon"] :is(.composer-surface-chrome, :where(main[data-app-shell-main-surface]) [data-composer-surface-variant]),
+html.codex-nn-theme[data-nn-theme-layout="azure-neon"] :is(.composer-surface-chrome, :where(main[data-app-shell-main-surface]) [data-composer-surface-variant]) button,
+html.codex-nn-theme[data-nn-theme-layout="azure-neon"] :is(.composer-surface-chrome, :where(main[data-app-shell-main-surface]) [data-composer-surface-variant]) span,
+html.codex-nn-theme[data-nn-theme-layout="azure-neon"] :is(.composer-surface-chrome, :where(main[data-app-shell-main-surface]) [data-composer-surface-variant]) div {
   color: #dcefff !important;
 }
 
-html.codex-nn-theme[data-nn-theme-layout="azure-neon"] .nn-theme-home div:has(> div > .composer-surface-chrome) > :first-child {
+html.codex-nn-theme[data-nn-theme-layout="azure-neon"] .nn-theme-home div:has(> div > :is(.composer-surface-chrome, :where(main[data-app-shell-main-surface]) [data-composer-surface-variant])) > :first-child {
   border: 1px solid rgba(50, 214, 255, .22) !important;
   border-bottom: 0 !important;
   background: linear-gradient(180deg, rgba(7, 24, 42, .98), rgba(3, 13, 29, .96)) !important;
   color: #69f6e5 !important;
 }
 
-html.codex-nn-theme[data-nn-theme-layout="azure-neon"] .nn-theme-home div:has(> div > .composer-surface-chrome) > :first-child * {
+html.codex-nn-theme[data-nn-theme-layout="azure-neon"] .nn-theme-home div:has(> div > :is(.composer-surface-chrome, :where(main[data-app-shell-main-surface]) [data-composer-surface-variant])) > :first-child * {
   color: #69f6e5 !important;
   background-color: transparent !important;
   background-image: none !important;
@@ -1737,8 +1737,8 @@ html.codex-nn-theme[data-nn-theme-layout="portal-dimension"] [data-nn-portal-ite
   text-shadow: 0 0 8px rgba(158, 255, 55, .46);
 }
 
-html.codex-nn-theme[data-nn-theme-layout="portal-dimension"] main.main-surface,
-html.codex-nn-theme[data-nn-theme-layout="portal-dimension"] main.main-surface:not(.nn-theme-home-shell) {
+html.codex-nn-theme[data-nn-theme-layout="portal-dimension"] main:is(.main-surface, [data-app-shell-main-surface]),
+html.codex-nn-theme[data-nn-theme-layout="portal-dimension"] main:is(.main-surface, [data-app-shell-main-surface]):not(.nn-theme-home-shell) {
   background:
     radial-gradient(circle at 86% 7%, rgba(125, 77, 255, .12), transparent 29%),
     radial-gradient(circle at 18% 0%, rgba(38, 216, 232, .07), transparent 30%),
@@ -1750,13 +1750,13 @@ html.codex-nn-theme[data-nn-theme-layout="portal-dimension"] main.main-surface:n
   box-shadow: inset 0 1px rgba(255, 255, 255, .035), -10px 0 34px rgba(0, 0, 0, .30) !important;
 }
 
-html.codex-nn-theme[data-nn-theme-layout="portal-dimension"] main.main-surface > header.app-header-tint {
+html.codex-nn-theme[data-nn-theme-layout="portal-dimension"] main:is(.main-surface, [data-app-shell-main-surface]) > header.app-header-tint {
   background: linear-gradient(90deg, rgba(4, 24, 27, .98), rgba(7, 34, 34, .96), rgba(25, 18, 47, .94)) !important;
   border-bottom: 1px solid rgba(158, 255, 55, .18) !important;
   backdrop-filter: none !important;
 }
 
-html.codex-nn-theme[data-nn-theme-layout="portal-dimension"] main.main-surface > header.app-header-tint * {
+html.codex-nn-theme[data-nn-theme-layout="portal-dimension"] main:is(.main-surface, [data-app-shell-main-surface]) > header.app-header-tint * {
   color: #dff9e8 !important;
 }
 
@@ -1851,7 +1851,7 @@ html.codex-nn-theme[data-nn-theme-layout="portal-dimension"] .nn-theme-home
   color: #031315 !important;
 }
 
-html.codex-nn-theme[data-nn-theme-layout="portal-dimension"] .composer-surface-chrome {
+html.codex-nn-theme[data-nn-theme-layout="portal-dimension"] :is(.composer-surface-chrome, :where(main[data-app-shell-main-surface]) [data-composer-surface-variant]) {
   border: 1px solid rgba(158, 255, 55, .31) !important;
   border-radius: 20px !important;
   background:
@@ -1861,14 +1861,14 @@ html.codex-nn-theme[data-nn-theme-layout="portal-dimension"] .composer-surface-c
   backdrop-filter: none !important;
 }
 
-html.codex-nn-theme[data-nn-theme-layout="portal-dimension"] .composer-surface-chrome,
-html.codex-nn-theme[data-nn-theme-layout="portal-dimension"] .composer-surface-chrome button,
-html.codex-nn-theme[data-nn-theme-layout="portal-dimension"] .composer-surface-chrome span,
-html.codex-nn-theme[data-nn-theme-layout="portal-dimension"] .composer-surface-chrome div {
+html.codex-nn-theme[data-nn-theme-layout="portal-dimension"] :is(.composer-surface-chrome, :where(main[data-app-shell-main-surface]) [data-composer-surface-variant]),
+html.codex-nn-theme[data-nn-theme-layout="portal-dimension"] :is(.composer-surface-chrome, :where(main[data-app-shell-main-surface]) [data-composer-surface-variant]) button,
+html.codex-nn-theme[data-nn-theme-layout="portal-dimension"] :is(.composer-surface-chrome, :where(main[data-app-shell-main-surface]) [data-composer-surface-variant]) span,
+html.codex-nn-theme[data-nn-theme-layout="portal-dimension"] :is(.composer-surface-chrome, :where(main[data-app-shell-main-surface]) [data-composer-surface-variant]) div {
   color: #dff9e8 !important;
 }
 
-html.codex-nn-theme[data-nn-theme-layout="portal-dimension"] .composer-surface-chrome::before {
+html.codex-nn-theme[data-nn-theme-layout="portal-dimension"] :is(.composer-surface-chrome, :where(main[data-app-shell-main-surface]) [data-composer-surface-variant])::before {
   content: "◉" !important;
   color: #031315 !important;
   border-color: rgba(208, 255, 87, .76) !important;
@@ -1901,16 +1901,16 @@ html.codex-nn-theme[data-nn-theme-layout="portal-dimension"] .ProseMirror {
   caret-color: #9eff37 !important;
 }
 
-html.codex-nn-theme[data-nn-theme-layout="portal-dimension"] main.main-surface:not(.nn-theme-home-shell)
+html.codex-nn-theme[data-nn-theme-layout="portal-dimension"] main:is(.main-surface, [data-app-shell-main-surface]):not(.nn-theme-home-shell)
   [class*="_markdownContent_"] :is(p, li, h1, h2, h3, h4, strong, em, blockquote),
-html.codex-nn-theme[data-nn-theme-layout="portal-dimension"] main.main-surface:not(.nn-theme-home-shell)
+html.codex-nn-theme[data-nn-theme-layout="portal-dimension"] main:is(.main-surface, [data-app-shell-main-surface]):not(.nn-theme-home-shell)
   :is(p, li, h1, h2, h3, h4, strong, em, blockquote)[class*="_markdownText_"] {
   color: #dff9e8 !important;
 }
 
-html.codex-nn-theme[data-nn-theme-layout="portal-dimension"] main.main-surface:not(.nn-theme-home-shell)
+html.codex-nn-theme[data-nn-theme-layout="portal-dimension"] main:is(.main-surface, [data-app-shell-main-surface]):not(.nn-theme-home-shell)
   [class*="_markdownContent_"] code,
-html.codex-nn-theme[data-nn-theme-layout="portal-dimension"] main.main-surface:not(.nn-theme-home-shell)
+html.codex-nn-theme[data-nn-theme-layout="portal-dimension"] main:is(.main-surface, [data-app-shell-main-surface]):not(.nn-theme-home-shell)
   [class*="_markdownContent_"] a {
   color: #9eff37 !important;
 }
@@ -1998,14 +1998,14 @@ html.codex-nn-theme[data-nn-theme-layout="portal-dimension"] .nn-theme-orbit::be
 }
 
 html.codex-nn-theme[data-nn-theme-layout="portal-dimension"] .nn-theme-home
-  div:has(> div > .composer-surface-chrome) > :first-child {
+  div:has(> div > :is(.composer-surface-chrome, :where(main[data-app-shell-main-surface]) [data-composer-surface-variant])) > :first-child {
   border-color: rgba(38, 216, 232, .20) !important;
   background: linear-gradient(180deg, rgba(7, 30, 32, .98), rgba(3, 19, 24, .96)) !important;
   color: #9eff37 !important;
 }
 
 html.codex-nn-theme[data-nn-theme-layout="portal-dimension"] .nn-theme-home
-  div:has(> div > .composer-surface-chrome) > :first-child * {
+  div:has(> div > :is(.composer-surface-chrome, :where(main[data-app-shell-main-surface]) [data-composer-surface-variant])) > :first-child * {
   color: #9eff37 !important;
   background-color: transparent !important;
   background-image: none !important;
@@ -2025,40 +2025,40 @@ html.codex-nn-theme[data-nn-theme-layout="portal-dimension"] .nn-theme-home
   color: #dff9e8 !important;
 }
 
-html.codex-nn-theme[data-nn-theme-layout="portal-dimension"] main.main-surface:not(.nn-theme-home-shell)
+html.codex-nn-theme[data-nn-theme-layout="portal-dimension"] main:is(.main-surface, [data-app-shell-main-surface]):not(.nn-theme-home-shell)
   [data-app-shell-focus-area="right-panel"] [class~="bg-token-main-surface-primary"] {
   color: #dff9e8 !important;
   background: rgba(3, 19, 21, .94) !important;
   border-color: rgba(38, 216, 232, .16) !important;
 }
 
-html.codex-nn-theme[data-nn-theme-layout="portal-dimension"] main.main-surface:not(.nn-theme-home-shell)
+html.codex-nn-theme[data-nn-theme-layout="portal-dimension"] main:is(.main-surface, [data-app-shell-main-surface]):not(.nn-theme-home-shell)
   [data-app-shell-focus-area="right-panel"] [class*="text-token"] {
   color: #dff9e8 !important;
 }
 
-html.codex-nn-theme[data-nn-theme-layout="portal-dimension"] main.main-surface:not(.nn-theme-home-shell)
+html.codex-nn-theme[data-nn-theme-layout="portal-dimension"] main:is(.main-surface, [data-app-shell-main-surface]):not(.nn-theme-home-shell)
   :is(h1, h2, h3, h4) {
   color: #edfff0 !important;
   text-shadow: 0 1px 12px rgba(0, 0, 0, .32);
 }
 
-html.codex-nn-theme[data-nn-theme-layout="portal-dimension"] main.main-surface:not(.nn-theme-home-shell)
+html.codex-nn-theme[data-nn-theme-layout="portal-dimension"] main:is(.main-surface, [data-app-shell-main-surface]):not(.nn-theme-home-shell)
   :is([class~="text-token-foreground"], [class~="text-token-text-secondary"]) {
   color: #dff9e8 !important;
 }
 
-html.codex-nn-theme[data-nn-theme-layout="portal-dimension"] main.main-surface:not(.nn-theme-home-shell)
+html.codex-nn-theme[data-nn-theme-layout="portal-dimension"] main:is(.main-surface, [data-app-shell-main-surface]):not(.nn-theme-home-shell)
   :is([class~="text-token-description-foreground"], [class~="text-token-text-tertiary"], [class~="text-token-muted-foreground"]) {
   color: #8fb8ad !important;
 }
 
-html.codex-nn-theme[data-nn-theme-layout="portal-dimension"] main.main-surface:not(.nn-theme-home-shell)
+html.codex-nn-theme[data-nn-theme-layout="portal-dimension"] main:is(.main-surface, [data-app-shell-main-surface]):not(.nn-theme-home-shell)
   .line-clamp-1 {
   color: #8fb8ad !important;
 }
 
-html.codex-nn-theme[data-nn-theme-layout="portal-dimension"] main.main-surface:not(.nn-theme-home-shell)
+html.codex-nn-theme[data-nn-theme-layout="portal-dimension"] main:is(.main-surface, [data-app-shell-main-surface]):not(.nn-theme-home-shell)
   button[class~="bg-token-bg-fog"] {
   color: #031315 !important;
 }
@@ -2122,12 +2122,12 @@ html.codex-nn-theme[data-nn-theme-layout="strawberry-starlight"][data-nn-theme-s
   --nn-immersive-line: rgba(201, 61, 120, .30);
 }
 
-html.codex-nn-theme:not([data-nn-theme-layout="dream-skin"]) main.main-surface:not(.nn-theme-home-shell) {
+html.codex-nn-theme:not([data-nn-theme-layout="dream-skin"]) main:is(.main-surface, [data-app-shell-main-surface]):not(.nn-theme-home-shell) {
   position: relative !important;
   isolation: isolate;
 }
 
-html.codex-nn-theme:not([data-nn-theme-layout="dream-skin"]) main.main-surface:not(.nn-theme-home-shell)::before {
+html.codex-nn-theme:not([data-nn-theme-layout="dream-skin"]) main:is(.main-surface, [data-app-shell-main-surface]):not(.nn-theme-home-shell)::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -2141,26 +2141,26 @@ html.codex-nn-theme:not([data-nn-theme-layout="dream-skin"]) main.main-surface:n
 }
 
 html.codex-nn-theme:not([data-nn-theme-layout="dream-skin"])
-  main.main-surface:not(.nn-theme-home-shell) > :not(header.app-header-tint) {
+  main:is(.main-surface, [data-app-shell-main-surface]):not(.nn-theme-home-shell) > :not(header.app-header-tint) {
   position: relative;
   z-index: 1;
 }
 
 html.codex-nn-theme:not([data-nn-theme-layout="dream-skin"])[data-nn-task-mode="banner"]
-  main.main-surface:not(.nn-theme-home-shell)::before {
+  main:is(.main-surface, [data-app-shell-main-surface]):not(.nn-theme-home-shell)::before {
   inset: 0 0 auto;
   height: clamp(280px, 46vh, 520px);
 }
 
 html.codex-nn-theme:not([data-nn-theme-layout="dream-skin"])[data-nn-task-mode="off"]
-  main.main-surface:not(.nn-theme-home-shell)::before {
+  main:is(.main-surface, [data-app-shell-main-surface]):not(.nn-theme-home-shell)::before {
   content: none;
 }
 
 html.codex-nn-theme:not([data-nn-theme-layout="dream-skin"])[data-nn-art-wide="true"]:is(
   [data-nn-task-mode="ambient"],
   [data-nn-task-mode="banner"]
-):has(main.main-surface:not(.nn-theme-home-shell)) body {
+):has(main:is(.main-surface, [data-app-shell-main-surface]):not(.nn-theme-home-shell)) body {
   background-color: var(--ds-bg) !important;
   background-image: var(--nn-theme-art) !important;
   background-position: var(--nn-art-position) !important;
@@ -2172,14 +2172,14 @@ html.codex-nn-theme:not([data-nn-theme-layout="dream-skin"])[data-nn-art-wide="t
 html.codex-nn-theme:not([data-nn-theme-layout="dream-skin"])[data-nn-art-wide="true"]:is(
   [data-nn-task-mode="ambient"],
   [data-nn-task-mode="banner"]
-):has(main.main-surface:not(.nn-theme-home-shell)) body::before {
+):has(main:is(.main-surface, [data-app-shell-main-surface]):not(.nn-theme-home-shell)) body::before {
   content: none !important;
 }
 
 html.codex-nn-theme:not([data-nn-theme-layout="dream-skin"])[data-nn-art-wide="true"]:is(
   [data-nn-task-mode="ambient"],
   [data-nn-task-mode="banner"]
-):has(main.main-surface:not(.nn-theme-home-shell)) aside.app-shell-left-panel {
+):has(main:is(.main-surface, [data-app-shell-main-surface]):not(.nn-theme-home-shell)) aside.app-shell-left-panel {
   background: linear-gradient(90deg, var(--nn-task-sidebar), var(--nn-task-edge)) !important;
   border: 0 !important;
   border-radius: 0 !important;
@@ -2190,14 +2190,14 @@ html.codex-nn-theme:not([data-nn-theme-layout="dream-skin"])[data-nn-art-wide="t
 html.codex-nn-theme:not([data-nn-theme-layout="dream-skin"])[data-nn-art-wide="true"]:is(
   [data-nn-task-mode="ambient"],
   [data-nn-task-mode="banner"]
-):has(main.main-surface:not(.nn-theme-home-shell)) aside.app-shell-left-panel::after {
+):has(main:is(.main-surface, [data-app-shell-main-surface]):not(.nn-theme-home-shell)) aside.app-shell-left-panel::after {
   background: transparent !important;
 }
 
 html.codex-nn-theme:not([data-nn-theme-layout="dream-skin"])[data-nn-art-wide="true"]:is(
   [data-nn-task-mode="ambient"],
   [data-nn-task-mode="banner"]
-) main.main-surface:not(.nn-theme-home-shell) {
+) main:is(.main-surface, [data-app-shell-main-surface]):not(.nn-theme-home-shell) {
   background: linear-gradient(90deg,
     var(--nn-task-edge),
     var(--nn-task-mid) 64%,
@@ -2210,14 +2210,14 @@ html.codex-nn-theme:not([data-nn-theme-layout="dream-skin"])[data-nn-art-wide="t
 html.codex-nn-theme:not([data-nn-theme-layout="dream-skin"])[data-nn-art-wide="true"]:is(
   [data-nn-task-mode="ambient"],
   [data-nn-task-mode="banner"]
-) main.main-surface:not(.nn-theme-home-shell)::before {
+) main:is(.main-surface, [data-app-shell-main-surface]):not(.nn-theme-home-shell)::before {
   content: none !important;
 }
 
 html.codex-nn-theme:not([data-nn-theme-layout="dream-skin"])[data-nn-art-wide="true"]:is(
   [data-nn-task-mode="ambient"],
   [data-nn-task-mode="banner"]
-) main.main-surface > header.app-header-tint {
+) main:is(.main-surface, [data-app-shell-main-surface]) > header.app-header-tint {
   background: transparent !important;
   border-bottom: 0 !important;
   box-shadow: none !important;
@@ -2230,7 +2230,7 @@ html.codex-nn-theme:not([data-nn-theme-layout="dream-skin"])[data-nn-art-wide="t
 html.codex-nn-theme:not([data-nn-theme-layout="dream-skin"])[data-nn-theme-shell="light"][data-nn-art-wide="true"]:is(
   [data-nn-task-mode="ambient"],
   [data-nn-task-mode="banner"]
-) main.main-surface > header.app-header-tint {
+) main:is(.main-surface, [data-app-shell-main-surface]) > header.app-header-tint {
   text-shadow:
     0 1px 2px rgb(var(--ds-panel-rgb) / .92),
     0 0 8px rgb(var(--ds-panel-rgb) / .72) !important;
@@ -2239,18 +2239,18 @@ html.codex-nn-theme:not([data-nn-theme-layout="dream-skin"])[data-nn-theme-shell
 html.codex-nn-theme:not([data-nn-theme-layout="dream-skin"])[data-nn-art-wide="true"]:is(
   [data-nn-task-mode="ambient"],
   [data-nn-task-mode="banner"]
-) main.main-surface [role="main"] {
+) main:is(.main-surface, [data-app-shell-main-surface]) [role="main"] {
   background: transparent !important;
 }
 
 html.codex-nn-theme:not([data-nn-theme-layout="dream-skin"])[data-nn-art-wide="true"]:is(
   [data-nn-task-mode="ambient"],
   [data-nn-task-mode="banner"]
-) main.main-surface:not(.nn-theme-home-shell) article,
+) main:is(.main-surface, [data-app-shell-main-surface]):not(.nn-theme-home-shell) article,
 html.codex-nn-theme:not([data-nn-theme-layout="dream-skin"])[data-nn-art-wide="true"]:is(
   [data-nn-task-mode="ambient"],
   [data-nn-task-mode="banner"]
-) main.main-surface:not(.nn-theme-home-shell) [data-message-author-role] {
+) main:is(.main-surface, [data-app-shell-main-surface]):not(.nn-theme-home-shell) [data-message-author-role] {
   background: rgb(var(--ds-panel-rgb) / .66) !important;
   border-color: rgb(var(--ds-muted-rgb) / .16) !important;
   box-shadow: 0 8px 24px rgb(var(--ds-bg-rgb) / .12) !important;
@@ -2260,22 +2260,22 @@ html.codex-nn-theme:not([data-nn-theme-layout="dream-skin"])[data-nn-art-wide="t
 html.codex-nn-theme:not([data-nn-theme-layout="dream-skin"])[data-nn-theme-shell="light"][data-nn-art-wide="true"]:is(
   [data-nn-task-mode="ambient"],
   [data-nn-task-mode="banner"]
-) main.main-surface:not(.nn-theme-home-shell) article,
+) main:is(.main-surface, [data-app-shell-main-surface]):not(.nn-theme-home-shell) article,
 html.codex-nn-theme:not([data-nn-theme-layout="dream-skin"])[data-nn-theme-shell="light"][data-nn-art-wide="true"]:is(
   [data-nn-task-mode="ambient"],
   [data-nn-task-mode="banner"]
-) main.main-surface:not(.nn-theme-home-shell) [data-message-author-role] {
+) main:is(.main-surface, [data-app-shell-main-surface]):not(.nn-theme-home-shell) [data-message-author-role] {
   background: rgb(var(--ds-panel-rgb) / .76) !important;
 }
 
 html.codex-nn-theme[data-nn-theme-layout="strawberry-starlight"][data-nn-art-wide="true"]:is(
   [data-nn-task-mode="ambient"],
   [data-nn-task-mode="banner"]
-) main.main-surface:not(.nn-theme-home-shell) article,
+) main:is(.main-surface, [data-app-shell-main-surface]):not(.nn-theme-home-shell) article,
 html.codex-nn-theme[data-nn-theme-layout="strawberry-starlight"][data-nn-art-wide="true"]:is(
   [data-nn-task-mode="ambient"],
   [data-nn-task-mode="banner"]
-) main.main-surface:not(.nn-theme-home-shell) [data-message-author-role] {
+) main:is(.main-surface, [data-app-shell-main-surface]):not(.nn-theme-home-shell) [data-message-author-role] {
   color: #3d1830 !important;
   background: rgba(255, 249, 252, .84) !important;
   border-color: rgba(201, 61, 120, .18) !important;
@@ -2285,7 +2285,7 @@ html.codex-nn-theme[data-nn-theme-layout="strawberry-starlight"][data-nn-art-wid
 html.codex-nn-theme:not([data-nn-theme-layout="dream-skin"])[data-nn-art-wide="true"]:is(
   [data-nn-task-mode="ambient"],
   [data-nn-task-mode="banner"]
-):has(main.main-surface:not(.nn-theme-home-shell)) .composer-surface-chrome {
+):has(main:is(.main-surface, [data-app-shell-main-surface]):not(.nn-theme-home-shell)) :is(.composer-surface-chrome, :where(main[data-app-shell-main-surface]) [data-composer-surface-variant]) {
   color: var(--ds-text) !important;
   background: var(--nn-immersive-composer) !important;
   border: 0 !important;
@@ -2298,22 +2298,22 @@ html.codex-nn-theme:not([data-nn-theme-layout="dream-skin"])[data-nn-art-wide="t
 html.codex-nn-theme:not([data-nn-theme-layout="dream-skin"])[data-nn-art-wide="true"]:is(
   [data-nn-task-mode="ambient"],
   [data-nn-task-mode="banner"]
-):has(main.main-surface:not(.nn-theme-home-shell)) .composer-surface-chrome::before {
+):has(main:is(.main-surface, [data-app-shell-main-surface]):not(.nn-theme-home-shell)) :is(.composer-surface-chrome, :where(main[data-app-shell-main-surface]) [data-composer-surface-variant])::before {
   content: none !important;
 }
 
 html.codex-nn-theme:not([data-nn-theme-layout="dream-skin"])[data-nn-art-wide="true"]:is(
   [data-nn-task-mode="ambient"],
   [data-nn-task-mode="banner"]
-) main.main-surface:not(.nn-theme-home-shell) div.sticky:has(input[type="text"]),
+) main:is(.main-surface, [data-app-shell-main-surface]):not(.nn-theme-home-shell) div.sticky:has(input[type="text"]),
 html.codex-nn-theme:not([data-nn-theme-layout="dream-skin"])[data-nn-art-wide="true"]:is(
   [data-nn-task-mode="ambient"],
   [data-nn-task-mode="banner"]
-) main.main-surface:not(.nn-theme-home-shell) div.sticky:has(input[type="text"])::after,
+) main:is(.main-surface, [data-app-shell-main-surface]):not(.nn-theme-home-shell) div.sticky:has(input[type="text"])::after,
 html.codex-nn-theme:not([data-nn-theme-layout="dream-skin"])[data-nn-art-wide="true"]:is(
   [data-nn-task-mode="ambient"],
   [data-nn-task-mode="banner"]
-) main.main-surface:not(.nn-theme-home-shell)
+) main:is(.main-surface, [data-app-shell-main-surface]):not(.nn-theme-home-shell)
   [class~="bg-token-main-surface-primary"][class~="h-full"][class~="w-full"] {
   background: transparent !important;
 }
@@ -2321,7 +2321,7 @@ html.codex-nn-theme:not([data-nn-theme-layout="dream-skin"])[data-nn-art-wide="t
 html.codex-nn-theme:not([data-nn-theme-layout="dream-skin"])[data-nn-art-wide="true"]:is(
   [data-nn-task-mode="ambient"],
   [data-nn-task-mode="banner"]
-) main.main-surface:not(.nn-theme-home-shell) div.no-drag:has(> input[type="text"]) {
+) main:is(.main-surface, [data-app-shell-main-surface]):not(.nn-theme-home-shell) div.no-drag:has(> input[type="text"]) {
   background: var(--nn-immersive-composer) !important;
   border: 0 !important;
   box-shadow: inset 0 0 0 1px var(--nn-immersive-line) !important;
@@ -2329,17 +2329,17 @@ html.codex-nn-theme:not([data-nn-theme-layout="dream-skin"])[data-nn-art-wide="t
 }
 
 html.codex-nn-theme:not([data-nn-theme-layout="dream-skin"])[data-nn-art-wide="true"]
-  main.main-surface .app-shell-main-content-frame {
+  main:is(.main-surface, [data-app-shell-main-surface]) .app-shell-main-content-frame {
   border-top: 0 !important;
 }
 
 html.codex-nn-theme:not([data-nn-theme-layout="dream-skin"])[data-nn-art-wide="true"]
-  main.main-surface .app-shell-main-content-top-fade {
+  main:is(.main-surface, [data-app-shell-main-surface]) .app-shell-main-content-top-fade {
   display: none !important;
   background: transparent !important;
 }
 
-html.codex-nn-theme:not([data-nn-theme-layout="dream-skin"])[data-nn-art-wide="true"] main.main-surface
+html.codex-nn-theme:not([data-nn-theme-layout="dream-skin"])[data-nn-art-wide="true"] main:is(.main-surface, [data-app-shell-main-surface])
   .thread-scroll-container .bg-gradient-to-t.from-token-main-surface-primary {
   background: transparent !important;
 }
@@ -2519,8 +2519,8 @@ html.codex-nn-theme[data-nn-theme-layout="miku-future"] aside [data-app-action-s
   transform: translateY(-50%);
 }
 
-html.codex-nn-theme[data-nn-theme-layout="miku-future"] main.main-surface,
-html.codex-nn-theme[data-nn-theme-layout="miku-future"] main.main-surface:not(.nn-theme-home-shell) {
+html.codex-nn-theme[data-nn-theme-layout="miku-future"] main:is(.main-surface, [data-app-shell-main-surface]),
+html.codex-nn-theme[data-nn-theme-layout="miku-future"] main:is(.main-surface, [data-app-shell-main-surface]):not(.nn-theme-home-shell) {
   background:
     radial-gradient(circle at 90% 6%, rgba(226, 145, 224, .12), transparent 27%),
     radial-gradient(circle at 12% 2%, rgba(37, 205, 211, .10), transparent 28%),
@@ -2532,7 +2532,7 @@ html.codex-nn-theme[data-nn-theme-layout="miku-future"] main.main-surface:not(.n
   box-shadow: inset 0 1px white, -8px 0 28px rgba(20, 123, 154, .07) !important;
 }
 
-html.codex-nn-theme[data-nn-theme-layout="miku-future"] main.main-surface > header.app-header-tint {
+html.codex-nn-theme[data-nn-theme-layout="miku-future"] main:is(.main-surface, [data-app-shell-main-surface]) > header.app-header-tint {
   color: #24475f !important;
   background: linear-gradient(90deg, rgba(251, 255, 255, .98), rgba(244, 254, 255, .96), rgba(252, 244, 255, .94)) !important;
   border-bottom: 1px solid rgba(18, 167, 177, .18) !important;
@@ -2541,7 +2541,7 @@ html.codex-nn-theme[data-nn-theme-layout="miku-future"] main.main-surface > head
   backdrop-filter: none !important;
 }
 
-html.codex-nn-theme[data-nn-theme-layout="miku-future"] main.main-surface > header.app-header-tint * {
+html.codex-nn-theme[data-nn-theme-layout="miku-future"] main:is(.main-surface, [data-app-shell-main-surface]) > header.app-header-tint * {
   color: #4a6c7c !important;
 }
 
@@ -2737,7 +2737,7 @@ html.codex-nn-theme[data-nn-theme-layout="miku-future"]
   line-height: 1.45 !important;
 }
 
-html.codex-nn-theme[data-nn-theme-layout="miku-future"] .composer-surface-chrome {
+html.codex-nn-theme[data-nn-theme-layout="miku-future"] :is(.composer-surface-chrome, :where(main[data-app-shell-main-surface]) [data-composer-surface-variant]) {
   border: 2px solid rgba(32, 190, 196, .32) !important;
   border-radius: 21px !important;
   color: #24475f !important;
@@ -2748,7 +2748,7 @@ html.codex-nn-theme[data-nn-theme-layout="miku-future"] .composer-surface-chrome
   backdrop-filter: none !important;
 }
 
-html.codex-nn-theme[data-nn-theme-layout="miku-future"] .composer-surface-chrome::before {
+html.codex-nn-theme[data-nn-theme-layout="miku-future"] :is(.composer-surface-chrome, :where(main[data-app-shell-main-surface]) [data-composer-surface-variant])::before {
   content: "♫" !important;
   left: 17px !important;
   top: -12px !important;
@@ -2899,7 +2899,7 @@ html.codex-nn-theme[data-nn-theme-layout="miku-future"] .nn-miku-badge small {
 html.codex-nn-theme[data-nn-theme-layout="miku-future"][data-nn-art-wide="true"]:is(
   [data-nn-task-mode="ambient"],
   [data-nn-task-mode="banner"]
-):has(main.main-surface:not(.nn-theme-home-shell)) aside.app-shell-left-panel {
+):has(main:is(.main-surface, [data-app-shell-main-surface]):not(.nn-theme-home-shell)) aside.app-shell-left-panel {
   background: linear-gradient(180deg, rgba(249, 255, 255, .96), rgba(235, 250, 255, .94)) !important;
   border-right: 1px solid rgba(18, 167, 177, .18) !important;
   border-radius: 0 !important;
@@ -2908,14 +2908,47 @@ html.codex-nn-theme[data-nn-theme-layout="miku-future"][data-nn-art-wide="true"]
 html.codex-nn-theme[data-nn-theme-layout="miku-future"][data-nn-art-wide="true"]:is(
   [data-nn-task-mode="ambient"],
   [data-nn-task-mode="banner"]
-) main.main-surface:not(.nn-theme-home-shell) {
+) main:is(.main-surface, [data-app-shell-main-surface]):not(.nn-theme-home-shell) {
   background: linear-gradient(90deg, rgba(249, 254, 255, .96), rgba(244, 250, 255, .90) 64%, rgba(250, 241, 255, .82)) !important;
 }
 
+/* The current new-chat pane paints above the desktop frame. Keep the art on that pane. */
+html.codex-nn-theme[data-nn-theme-layout="miku-future"][data-nn-art-wide="true"][data-nn-theme-page="home"]
+  main[data-app-shell-main-surface]:has([data-home-feed-composer]) {
+  background:
+    linear-gradient(90deg, rgba(250, 255, 255, .42), rgba(249, 254, 255, .19) 50%, rgba(249, 254, 255, .06) 82%),
+    var(--nn-theme-art) var(--nn-art-position) / cover no-repeat !important;
+}
+
+html.codex-nn-theme[data-nn-theme-layout="miku-future"][data-nn-theme-page="home"]
+  main[data-app-shell-main-surface]:has([data-home-feed-composer]) [data-feature="game-source"] {
+  text-shadow: 0 1px 2px white, 0 0 8px rgba(255, 255, 255, .85) !important;
+}
+
+html.codex-nn-theme[data-nn-theme-layout="miku-future"][data-nn-art-wide="true"][data-nn-theme-page="thread"]:is(
+  [data-nn-task-mode="ambient"], [data-nn-task-mode="banner"]
+) main[data-app-shell-main-surface]:has(.thread-scroll-container) {
+  background:
+    linear-gradient(95deg, rgba(249, 254, 255, .62), rgba(245, 251, 255, .38) 55%, rgba(250, 244, 255, .16)),
+    var(--nn-theme-art) var(--nn-art-position) / cover no-repeat !important;
+}
+
+html.codex-nn-theme[data-nn-theme-layout="miku-future"][data-nn-art-wide="true"][data-nn-theme-page="thread"]:is(
+  [data-nn-task-mode="ambient"], [data-nn-task-mode="banner"]
+) main[data-app-shell-main-surface] .thread-scroll-container :is(
+  [data-response-update-turn], [data-local-conversation-item-target-ids]:not(:has([data-response-update-turn]))
+) {
+  --color-text-secondary: #30495e;
+  --color-text-tertiary: #3b5266;
+  background-color: rgba(250, 254, 255, .50);
+  border-radius: 8px;
+  box-shadow: 0 0 0 4px rgba(250, 254, 255, .50);
+}
+
 html.codex-nn-theme[data-nn-theme-layout="miku-future"]
-  main.main-surface:not(.nn-theme-home-shell) article,
+  main:is(.main-surface, [data-app-shell-main-surface]):not(.nn-theme-home-shell) article,
 html.codex-nn-theme[data-nn-theme-layout="miku-future"]
-  main.main-surface:not(.nn-theme-home-shell) [data-message-author-role] {
+  main:is(.main-surface, [data-app-shell-main-surface]):not(.nn-theme-home-shell) [data-message-author-role] {
   color: #173b58 !important;
   border-color: rgba(20, 177, 186, .16) !important;
   background: rgba(255, 255, 255, .88) !important;
@@ -2923,14 +2956,14 @@ html.codex-nn-theme[data-nn-theme-layout="miku-future"]
   text-shadow: none !important;
 }
 
-html.codex-nn-theme[data-nn-theme-layout="miku-future"] main.main-surface:not(.nn-theme-home-shell)
+html.codex-nn-theme[data-nn-theme-layout="miku-future"] main:is(.main-surface, [data-app-shell-main-surface]):not(.nn-theme-home-shell)
   :is(p, li, h1, h2, h3, h4, strong, em, blockquote) {
   color: #173b58;
   text-shadow: none !important;
 }
 
-html.codex-nn-theme[data-nn-theme-layout="miku-future"] main.main-surface:not(.nn-theme-home-shell) a,
-html.codex-nn-theme[data-nn-theme-layout="miku-future"] main.main-surface:not(.nn-theme-home-shell) code {
+html.codex-nn-theme[data-nn-theme-layout="miku-future"] main:is(.main-surface, [data-app-shell-main-surface]):not(.nn-theme-home-shell) a,
+html.codex-nn-theme[data-nn-theme-layout="miku-future"] main:is(.main-surface, [data-app-shell-main-surface]):not(.nn-theme-home-shell) code {
   color: #087f8d !important;
 }
 
@@ -3107,8 +3140,8 @@ html.codex-nn-theme[data-nn-theme-layout="adventure-atlas"] [data-nn-adventure-s
   border-top-color: transparent;
 }
 
-html.codex-nn-theme[data-nn-theme-layout="adventure-atlas"] main.main-surface,
-html.codex-nn-theme[data-nn-theme-layout="adventure-atlas"] main.main-surface:not(.nn-theme-home-shell) {
+html.codex-nn-theme[data-nn-theme-layout="adventure-atlas"] main:is(.main-surface, [data-app-shell-main-surface]),
+html.codex-nn-theme[data-nn-theme-layout="adventure-atlas"] main:is(.main-surface, [data-app-shell-main-surface]):not(.nn-theme-home-shell) {
   border: 1px solid rgba(52, 126, 145, .28) !important;
   border-right: 0 !important;
   border-bottom: 0 !important;
@@ -3120,7 +3153,7 @@ html.codex-nn-theme[data-nn-theme-layout="adventure-atlas"] main.main-surface:no
   box-shadow: -7px 0 24px rgba(41, 76, 82, .09), inset 0 1px rgba(255, 255, 255, .88) !important;
 }
 
-html.codex-nn-theme[data-nn-theme-layout="adventure-atlas"] main.main-surface > header.app-header-tint {
+html.codex-nn-theme[data-nn-theme-layout="adventure-atlas"] main:is(.main-surface, [data-app-shell-main-surface]) > header.app-header-tint {
   color: #244b66 !important;
   background: linear-gradient(90deg, rgba(255, 253, 246, .97), rgba(236, 245, 241, .94), rgba(249, 242, 221, .93)) !important;
   border-bottom: 1px solid rgba(48, 127, 147, .24) !important;
@@ -3271,7 +3304,7 @@ html.codex-nn-theme[data-nn-theme-layout="adventure-atlas"] .nn-theme-home .grou
   color: #fff8e8 !important;
 }
 
-html.codex-nn-theme[data-nn-theme-layout="adventure-atlas"] .composer-surface-chrome {
+html.codex-nn-theme[data-nn-theme-layout="adventure-atlas"] :is(.composer-surface-chrome, :where(main[data-app-shell-main-surface]) [data-composer-surface-variant]) {
   border: 1px solid rgba(44, 127, 150, .44) !important;
   border-radius: 17px !important;
   color: #284d66 !important;
@@ -3282,7 +3315,7 @@ html.codex-nn-theme[data-nn-theme-layout="adventure-atlas"] .composer-surface-ch
   backdrop-filter: blur(12px) saturate(106%) !important;
 }
 
-html.codex-nn-theme[data-nn-theme-layout="adventure-atlas"] .composer-surface-chrome::before {
+html.codex-nn-theme[data-nn-theme-layout="adventure-atlas"] :is(.composer-surface-chrome, :where(main[data-app-shell-main-surface]) [data-composer-surface-variant])::before {
   content: "✦" !important;
   border-color: rgba(188, 139, 53, .58) !important;
   color: #fff7db !important;
@@ -3475,15 +3508,15 @@ html.codex-nn-theme[data-nn-theme-layout="adventure-atlas"] .nn-adventure-windro
   transform: translate(-50%, -50%) rotate(-45deg);
 }
 
-html.codex-nn-theme[data-nn-theme-layout="adventure-atlas"] main.main-surface:not(.nn-theme-home-shell) [role="main"],
-html.codex-nn-theme[data-nn-theme-layout="adventure-atlas"] main.main-surface:not(.nn-theme-home-shell) .app-shell-main-content-frame {
+html.codex-nn-theme[data-nn-theme-layout="adventure-atlas"] main:is(.main-surface, [data-app-shell-main-surface]):not(.nn-theme-home-shell) [role="main"],
+html.codex-nn-theme[data-nn-theme-layout="adventure-atlas"] main:is(.main-surface, [data-app-shell-main-surface]):not(.nn-theme-home-shell) .app-shell-main-content-frame {
   color: #203f57 !important;
   background: rgba(250, 248, 237, .76) !important;
   text-shadow: none !important;
 }
 
-html.codex-nn-theme[data-nn-theme-layout="adventure-atlas"] main.main-surface:not(.nn-theme-home-shell) article,
-html.codex-nn-theme[data-nn-theme-layout="adventure-atlas"] main.main-surface:not(.nn-theme-home-shell) [data-message-author-role] {
+html.codex-nn-theme[data-nn-theme-layout="adventure-atlas"] main:is(.main-surface, [data-app-shell-main-surface]):not(.nn-theme-home-shell) article,
+html.codex-nn-theme[data-nn-theme-layout="adventure-atlas"] main:is(.main-surface, [data-app-shell-main-surface]):not(.nn-theme-home-shell) [data-message-author-role] {
   border-color: rgba(45, 126, 151, .18) !important;
   color: #203f57 !important;
   background: rgba(255, 253, 245, .88) !important;
@@ -3527,7 +3560,7 @@ html.codex-nn-theme[data-nn-theme-layout="adventure-atlas"][data-nn-theme-shell=
 }
 
 html.codex-nn-theme[data-nn-theme-layout="adventure-atlas"][data-nn-theme-shell="light"]
-  main.main-surface {
+  main:is(.main-surface, [data-app-shell-main-surface]) {
   background:
     radial-gradient(circle at 96% 8%, rgba(210, 163, 70, .09), transparent 26%),
     linear-gradient(180deg, rgba(255, 253, 246, .98), rgba(242, 242, 229, .97)) !important;
@@ -3536,10 +3569,10 @@ html.codex-nn-theme[data-nn-theme-layout="adventure-atlas"][data-nn-theme-shell=
 }
 
 html.codex-nn-theme[data-nn-theme-layout="adventure-atlas"][data-nn-theme-shell="light"]
-  main.main-surface:not(.nn-theme-home-shell)
+  main:is(.main-surface, [data-app-shell-main-surface]):not(.nn-theme-home-shell)
   section[class~="h-full"][class~="bg-token-main-surface-primary"],
 html.codex-nn-theme[data-nn-theme-layout="adventure-atlas"][data-nn-theme-shell="light"]
-  main.main-surface:not(.nn-theme-home-shell)
+  main:is(.main-surface, [data-app-shell-main-surface]):not(.nn-theme-home-shell)
   section[class~="h-full"][class~="bg-token-main-surface-primary"]
   > div[class~="h-full"][class~="bg-token-main-surface-primary"] {
   color: #203f57 !important;
@@ -3619,7 +3652,7 @@ html.codex-nn-theme[data-nn-theme-layout="adventure-atlas"][data-nn-theme-shell=
 }
 
 html.codex-nn-theme[data-nn-theme-layout="adventure-atlas"][data-nn-theme-shell="light"]
-  .composer-surface-chrome {
+  :is(.composer-surface-chrome, :where(main[data-app-shell-main-surface]) [data-composer-surface-variant]) {
   border: 1px solid rgba(44, 127, 150, .44) !important;
   color: #284d66 !important;
   background:
@@ -3629,7 +3662,7 @@ html.codex-nn-theme[data-nn-theme-layout="adventure-atlas"][data-nn-theme-shell=
 }
 
 html.codex-nn-theme[data-nn-theme-layout="adventure-atlas"][data-nn-theme-shell="light"]
-  .composer-surface-chrome::before {
+  :is(.composer-surface-chrome, :where(main[data-app-shell-main-surface]) [data-composer-surface-variant])::before {
   content: "✦" !important;
   border-color: rgba(188, 139, 53, .58) !important;
   color: #fff7db !important;
@@ -3718,20 +3751,20 @@ html.codex-nn-theme:not([data-nn-theme-layout="dream-skin"]) .nn-theme-home-util
 }
 
 html.codex-nn-theme:not([data-nn-theme-layout="dream-skin"])
-  .nn-theme-home:has(.nn-theme-home-utility) .composer-surface-chrome {
+  .nn-theme-home:has(.nn-theme-home-utility) :is(.composer-surface-chrome, :where(main[data-app-shell-main-surface]) [data-composer-surface-variant]) {
   border-top: 0 !important;
   border-radius: 0 0 20px 20px !important;
 }
 
 html.codex-nn-theme:not([data-nn-theme-layout="dream-skin"]) .nn-theme-home-utility button,
 html.codex-nn-theme:not([data-nn-theme-layout="dream-skin"])
-  .composer-surface-chrome button:not([class~="bg-token-foreground"]) {
+  :is(.composer-surface-chrome, :where(main[data-app-shell-main-surface]) [data-composer-surface-variant]) button:not([class~="bg-token-foreground"]) {
   color: var(--ds-muted) !important;
 }
 
 html.codex-nn-theme:not([data-nn-theme-layout="dream-skin"]) .nn-theme-home-utility button:hover,
 html.codex-nn-theme:not([data-nn-theme-layout="dream-skin"])
-  .composer-surface-chrome button:not([class~="bg-token-foreground"]):hover {
+  :is(.composer-surface-chrome, :where(main[data-app-shell-main-surface]) [data-composer-surface-variant]) button:not([class~="bg-token-foreground"]):hover {
   color: var(--ds-text) !important;
   background: color-mix(in srgb, var(--ds-green) 12%, transparent) !important;
 }
@@ -3765,7 +3798,7 @@ html.codex-nn-theme:not([data-nn-theme-layout="dream-skin"])[data-nn-art-wide="t
   background: transparent !important;
 }
 
-html.codex-nn-theme:not([data-nn-theme-layout="dream-skin"])[data-nn-art-wide="true"][data-nn-theme-page="home"] main.main-surface.nn-theme-home-shell {
+html.codex-nn-theme:not([data-nn-theme-layout="dream-skin"])[data-nn-art-wide="true"][data-nn-theme-page="home"] main:is(.main-surface, [data-app-shell-main-surface]).nn-theme-home-shell {
   background: linear-gradient(90deg,
     color-mix(in srgb, var(--ds-panel) 34%, transparent),
     color-mix(in srgb, var(--ds-panel) 18%, transparent) 64%,
@@ -3776,7 +3809,7 @@ html.codex-nn-theme:not([data-nn-theme-layout="dream-skin"])[data-nn-art-wide="t
 }
 
 html.codex-nn-theme:not([data-nn-theme-layout="dream-skin"])[data-nn-art-wide="true"][data-nn-theme-page="home"]
-  main.main-surface.nn-theme-home-shell > header.app-header-tint {
+  main:is(.main-surface, [data-app-shell-main-surface]).nn-theme-home-shell > header.app-header-tint {
   background: transparent !important;
   border-bottom-color: transparent !important;
   box-shadow: none !important;
@@ -3802,7 +3835,7 @@ html.codex-nn-theme:not([data-nn-theme-layout="dream-skin"])[data-nn-art-wide="t
 }
 
 html.codex-nn-theme:not([data-nn-theme-layout="dream-skin"])[data-nn-art-wide="true"][data-nn-theme-page="home"] .nn-theme-home-utility,
-html.codex-nn-theme:not([data-nn-theme-layout="dream-skin"])[data-nn-art-wide="true"][data-nn-theme-page="home"] .composer-surface-chrome {
+html.codex-nn-theme:not([data-nn-theme-layout="dream-skin"])[data-nn-art-wide="true"][data-nn-theme-page="home"] :is(.composer-surface-chrome, :where(main[data-app-shell-main-surface]) [data-composer-surface-variant]) {
   background: color-mix(in srgb, var(--ds-panel) 82%, transparent) !important;
   border-color: transparent !important;
   box-shadow:
@@ -3826,7 +3859,7 @@ html.codex-nn-theme[data-nn-theme-layout="strawberry-starlight"][data-nn-art-wid
 html.codex-nn-theme[data-nn-theme-layout="strawberry-starlight"][data-nn-art-wide="true"][data-nn-theme-page="home"]
   .nn-theme-home-utility,
 html.codex-nn-theme[data-nn-theme-layout="strawberry-starlight"][data-nn-art-wide="true"][data-nn-theme-page="home"]
-  .composer-surface-chrome {
+  :is(.composer-surface-chrome, :where(main[data-app-shell-main-surface]) [data-composer-surface-variant]) {
   color: #4a1835 !important;
   background: rgba(255, 245, 250, .88) !important;
 }

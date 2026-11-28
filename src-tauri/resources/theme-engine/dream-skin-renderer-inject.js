@@ -3,6 +3,8 @@
   const DISABLED_KEY = "__CODEX_DREAM_SKIN_DISABLED__";
   const STYLE_ID = "codex-dream-skin-style";
   const CHROME_ID = "codex-dream-skin-chrome";
+  const findShellMain = () => document.querySelector("main[data-app-shell-main-surface]") ||
+    document.querySelector("main.main-surface");
   const SHELL_ATTR = "data-dream-shell";
   const ART_ATTRS = [
     "data-dream-art-wide", "data-dream-art-safe", "data-dream-task-mode",
@@ -235,7 +237,7 @@
     if (!root.classList.contains("codex-dream-skin")) {
       const samples = [
         body,
-        document.querySelector("main.main-surface"),
+        findShellMain(),
         document.querySelector("aside.app-shell-left-panel"),
       ].filter(Boolean);
       let votesLight = 0;
@@ -561,12 +563,12 @@
     const root = document.documentElement;
     if (!root) return;
     shell ||= root.getAttribute(SHELL_ATTR) || resolvedShell();
-    const shellMain = document.querySelector("main.main-surface") || document.querySelector("main");
-    const homeIndicator = document.querySelector('[data-testid="home-icon"]');
+    const shellMain = findShellMain();
+    const homeIndicator = shellMain?.querySelector('[data-testid="home-icon"]');
     const home = homeIndicator?.closest('[role="main"]') ||
-      [...document.querySelectorAll('[role="main"]')].find((candidate) =>
+      [...(shellMain?.querySelectorAll('[role="main"]') ?? [])].find((candidate) =>
         candidate.querySelector('[data-feature="game-source"]') &&
-        candidate.querySelector('.group\\\\/home-suggestions')) || null;
+        candidate.querySelector('.group\\/home-suggestions')) || null;
     for (const candidate of document.querySelectorAll('[role="main"].dream-skin-home')) {
       if (candidate !== home) candidate.classList.remove("dream-skin-home");
     }
@@ -581,6 +583,7 @@
 
     if (!shellMain || !document.body) return;
     if (observedShellMain !== shellMain) {
+      observedShellMain?.classList.remove("dream-skin-home-shell");
       resizeObserver?.disconnect();
       resizeObserver?.observe(shellMain);
       observedShellMain = shellMain;

@@ -1,4 +1,7 @@
-use std::{path::PathBuf, time::Duration};
+use std::{
+    path::{Path, PathBuf},
+    time::Duration,
+};
 
 #[cfg(target_os = "macos")]
 use std::process::Command;
@@ -60,7 +63,9 @@ pub fn is_running(installation: &CodexInstallation) -> bool {
 }
 
 pub fn main_pids(installation: &CodexInstallation) -> Vec<u32> {
-    let expected = normalize_path(&installation.executable);
+    let Some(expected) = executable_path_key(&installation.executable) else {
+        return Vec::new();
+    };
     let mut system = System::new();
     system.refresh_processes_specifics(
         ProcessesToUpdate::All,
@@ -73,7 +78,7 @@ pub fn main_pids(installation: &CodexInstallation) -> Vec<u32> {
         .filter(|(_, process)| {
             process
                 .exe()
-                .is_some_and(|path| normalize_path(path) == expected)
+                .is_some_and(|path| matches_executable(path, &installation.executable, &expected))
         })
         .map(|(pid, _)| pid.as_u32())
         .collect()
@@ -146,13 +151,28 @@ pub fn default_port() -> u16 {
     }
 }
 
-fn normalize_path(path: &std::path::Path) -> String {
+fn matches_executable(process_path: &Path, installed_path: &Path, expected: &Path) -> bool {
+    let same_name = process_path
+        .file_name()
+        .zip(installed_path.file_name())
+        .is_some_and(|(a, b)| a.eq_ignore_ascii_case(b));
+    same_name && executable_path_key(process_path).as_deref() == Some(expected)
+}
+
+#[cfg(target_os = "windows")]
+fn executable_path_key(path: &Path) -> Option<PathBuf> {
+    // A Store package on another volume can be exposed through a WindowsApps junction.
+    std::fs::canonicalize(path).ok()
+}
+
+#[cfg(not(target_os = "windows"))]
+fn executable_path_key(path: &Path) -> Option<PathBuf> {
     let value = path.to_string_lossy().replace('\\', "/");
-    if cfg!(any(target_os = "macos", target_os = "windows")) {
-        value.to_ascii_lowercase()
+    Some(if cfg!(target_os = "macos") {
+        PathBuf::from(value.to_ascii_lowercase())
     } else {
-        value
-    }
+        PathBuf::from(value)
+    })
 }
 
 fn is_descendant(pid: u32, roots: &[u32], system: &System) -> bool {
@@ -199,6 +219,26 @@ pub(crate) fn spawn(mut command: Command) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::select_available_port;
+
+    #[cfg(target_os = "windows")]
+    #[test]
+    fn store_image_must_resolve_to_the_installed_executable() {
+        use super::{executable_path_key, matches_executable};
+
+        let root = tempfile::tempdir().unwrap();
+        let other = root.path().join("other");
+        std::fs::create_dir(&other).unwrap();
+        let image = root.path().join("ChatGPT.exe");
+        let lookalike = other.join("ChatGPT.exe");
+        std::fs::write(&image, b"official").unwrap();
+        std::fs::write(&lookalike, b"other").unwrap();
+        let manifest_path = other.join("..").join("ChatGPT.exe");
+        let expected = executable_path_key(&manifest_path).unwrap();
+        assert!(matches_executable(&image, &manifest_path, &expected));
+        assert!(!matches_executable(&lookalike, &manifest_path, &expected));
+        std::fs::remove_file(&lookalike).unwrap();
+        assert!(!matches_executable(&lookalike, &manifest_path, &expected));
+    }
 
     #[test]
     fn selects_a_free_loopback_port() {

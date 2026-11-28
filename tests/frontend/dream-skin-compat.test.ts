@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { expectScopedComposerStyle, mountAttributeShell } from "./theme-surfaces.fixture";
 
 type DreamSkinState = {
   cleanup: () => boolean;
@@ -131,6 +132,26 @@ afterEach(() => {
 });
 
 describe("Dream Skin 1.2 原生兼容引擎", () => {
+  it("忽略隐藏主区域并保持新版任务页、首页和清理行为", () => {
+    const { shell, overlay, route } = mountAttributeShell();
+    const layout = vi.spyOn(shell, "getBoundingClientRect");
+    install();
+    expect(layout).toHaveBeenCalled();
+    expect(document.querySelector(".dream-skin-home")).toBeNull();
+    route.setAttribute("role", "main");
+    route.querySelector(".thread-scroll-container")!.outerHTML = '<span data-testid="home-icon"></span>';
+    window.__CODEX_DREAM_SKIN_STATE__!.ensure({ route: true });
+    expect(route.classList.contains("dream-skin-home")).toBe(true);
+    expect(shell.classList.contains("dream-skin-home-shell")).toBe(true);
+    expect(overlay.querySelector(".dream-skin-home")).toBeNull();
+    const style = document.querySelector<HTMLStyleElement>("#codex-dream-skin-style")!;
+    expectScopedComposerStyle(style, shell, overlay);
+    window.__CODEX_DREAM_SKIN_STATE__!.cleanup();
+    expect(shell.className).toBe("");
+    expect(shell.hasAttribute("data-app-shell-main-surface")).toBe(true);
+    expect(shell.querySelector("[data-composer-surface-variant] > [data-codex-composer]")).not.toBeNull();
+  });
+
   it("安装首页、整窗宽图状态和新版 utility bar", () => {
     const result = install();
 
@@ -184,11 +205,11 @@ describe("Dream Skin 1.2 原生兼容引擎", () => {
   });
 
   it("CSS 覆盖整窗首页、工具路由和输入区连续表面", () => {
-    expect(css).toContain('[data-dream-art-wide="true"]:has(main.main-surface.dream-skin-home-shell) body');
+    expect(css).toContain('[data-dream-art-wide="true"]:has(main:is(.main-surface, [data-app-shell-main-surface]).dream-skin-home-shell) body');
     expect(css).toContain("background-image: var(--dream-skin-art) !important");
     expect(css).toContain(".dream-skin-home-utility");
     expect(css).toContain(".composer-surface-chrome");
     expect(css).toContain('div.sticky:has(input[type="text"])');
-    expect(css).toContain("main.main-surface:not(.dream-skin-home-shell) [role=\"main\"]");
+    expect(css).toContain("main:is(.main-surface, [data-app-shell-main-surface]):not(.dream-skin-home-shell) [role=\"main\"]");
   });
 });
